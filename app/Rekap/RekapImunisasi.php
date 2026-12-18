@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Rekapitulasi imunisasi per anak (FR-55, FR-56): baris = semua balita pada
- * akhir periode (sesuai saringan dusun), kolom = dosis vaksin Tabel 29 (atau
- * dosis satu kelompok vaksin), sel = tanggal pemberian dalam periode.
+ * akhir periode, kolom = dosis vaksin Tabel 29 (atau dosis satu kelompok
+ * vaksin), sel = tanggal pemberian dalam periode.
  * Riwayat dari Buku KIA ikut dihitung dan ditandai (FR-66).
  *
  * @phpstan-type Sel array{tanggal: CarbonImmutable, dariBukuKia: bool}
@@ -24,7 +24,6 @@ final class RekapImunisasi
         public readonly CarbonImmutable $dari,
         public readonly CarbonImmutable $sampai,
         public readonly ?string $kelompok = null,
-        public readonly ?string $dusun = null,
     ) {}
 
     /** @return array<string, string> Kode kelompok vaksin => nama (config/imunisasi.php). */
@@ -54,7 +53,6 @@ final class RekapImunisasi
     public function queryAnak(): Builder
     {
         return Balita::pada($this->sampai)
-            ->when($this->dusun, fn (Builder $query, string $dusun) => $query->where('dusun', $dusun))
             ->orderBy('nama')
             ->orderBy('id');
     }
