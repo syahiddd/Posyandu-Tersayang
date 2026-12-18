@@ -86,6 +86,10 @@ Route::middleware('auth')->group(function () {
         Route::get('data-anak', [DataAnakController::class, 'index'])->name('data-anak');
         Route::get('data-anak/unduh', [DataAnakController::class, 'unduh'])->name('data-anak.unduh');
         Route::get('data-anak/terhapus', [DataAnakController::class, 'terhapus'])->name('data-anak.terhapus');
+        Route::post('data-anak/terhapus/pulihkan', [DataAnakController::class, 'pulihkanMassal'])
+            ->name('data-anak.terhapus.pulihkan');
+        Route::delete('data-anak/terhapus/permanen', [DataAnakController::class, 'hapusPermanenMassal'])
+            ->name('data-anak.terhapus.hapus-permanen');
         Route::whereNumber('anak')->group(function () {
             Route::get('data-anak/{anak}', [DataAnakController::class, 'show'])->name('data-anak.detail');
             Route::get('data-anak/{anak}/ubah', [DataAnakController::class, 'edit'])->name('data-anak.ubah');
@@ -95,6 +99,9 @@ Route::middleware('auth')->group(function () {
             Route::post('data-anak/{anak}/pulihkan', [DataAnakController::class, 'pulihkan'])
                 ->withTrashed()
                 ->name('data-anak.pulihkan');
+            Route::delete('data-anak/{anak}/permanen', [DataAnakController::class, 'hapusPermanen'])
+                ->withTrashed()
+                ->name('data-anak.hapus-permanen');
 
             // S17 Tambah Riwayat dari Buku KIA (PRD 4.12, FR-64 sampai FR-66).
             Route::get('data-anak/{anak}/riwayat-buku-kia', [RiwayatBukuKiaController::class, 'create'])->name('riwayat-buku-kia');
