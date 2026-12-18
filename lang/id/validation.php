@@ -71,7 +71,6 @@ return [
         'alamat' => 'alamat lengkap',
         'rt' => 'RT',
         'rw' => 'RW',
-        'dusun' => 'dusun',
         'ukur_tanggal' => 'tanggal pengukuran',
         'ukur_bb' => 'berat badan',
         'ukur_pb_tb' => 'panjang/tinggi badan',
