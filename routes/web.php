@@ -7,6 +7,7 @@ use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\DataAnakController;
 use App\Http\Controllers\DataPosyanduController;
 use App\Http\Controllers\GantiSandiController;
+use App\Http\Controllers\IndikasiStuntingController;
 use App\Http\Controllers\KunjunganController;
 use App\Http\Controllers\Meja1Controller;
 use App\Http\Controllers\MejaController;
@@ -118,6 +119,11 @@ Route::middleware('auth')->group(function () {
         // S18 Rekapitulasi Imunisasi (PRD 4.10, FR-55, FR-56, FR-58).
         Route::get('rekap-imunisasi', [RekapImunisasiController::class, 'index'])->name('rekap-imunisasi');
         Route::get('rekap-imunisasi/unduh', [RekapImunisasiController::class, 'unduh'])->name('rekap-imunisasi.unduh');
+
+        // Ringkasan Indikasi Stunting (indikator SDGs 2.2.1): prevalensi
+        // balita pendek dan sangat pendek berdasarkan TB/U WHO 2005.
+        Route::get('indikasi-stunting', [IndikasiStuntingController::class, 'index'])->name('indikasi-stunting');
+        Route::get('indikasi-stunting/unduh', [IndikasiStuntingController::class, 'unduh'])->name('indikasi-stunting.unduh');
 
         // Kader mengganti kata sandinya sendiri.
         Route::get('ganti-sandi', [GantiSandiController::class, 'edit'])->name('ganti-sandi');

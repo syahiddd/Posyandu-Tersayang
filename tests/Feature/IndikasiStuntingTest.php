@@ -179,13 +179,18 @@ test('tanpa balita terukur persentase kosong', function () {
         ->and($hasil['dusun'])->toBe([]);
 });
 
-test('halaman Data Posyandu mengirim ringkasan indikasi stunting (SDGs 2.2.1)', function () {
+test('halaman Indikasi Stunting mengirim ringkasan (SDGs 2.2.1)', function () {
     $anak = balita_stunting(['jenis_kelamin' => 'L', 'tanggal_lahir' => '2025-01-01', 'rw' => '1A']);
     ukur_tb($anak, '2026-10-05', -2.5);
 
-    $this->get(route('data-posyandu', ['bulan' => '2026-10']))
+    $this->get(route('indikasi-stunting', ['bulan' => '2026-10']))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
+            ->component('indikasi-stunting/index')
+            ->where('bulan.nilai', '2026-10')
+            ->where('bulan.label', 'Oktober 2026')
+            ->where('bulan.sebelumnya', '2026-09')
+            ->where('bulan.berikutnya', '2026-11')
             ->where('indikasiStunting.totalBalita', 1)
             ->where('indikasiStunting.diukur', 1)
             ->where('indikasiStunting.stunting', 1)
@@ -194,4 +199,63 @@ test('halaman Data Posyandu mengirim ringkasan indikasi stunting (SDGs 2.2.1)', 
             ->has('indikasiStunting.jenisKelamin', 2)
             ->has('indikasiStunting.kelompokUmur', 2)
             ->where('indikasiStunting.dusun.0.kunci', '1A'));
+});
+
+test('halaman Indikasi Stunting berdiri sendiri, tidak lagi dikirim ke Data Posyandu', function () {
+    $anak = balita_stunting(['jenis_kelamin' => 'L', 'tanggal_lahir' => '2025-01-01', 'rw' => '1A']);
+    ukur_tb($anak, '2026-10-05', -2.5);
+
+    $this->get(route('data-posyandu', ['bulan' => '2026-10']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('data-posyandu/profil')
+            ->missing('indikasiStunting'));
+});
+
+test('bulan tidak sah atau mendatang memakai bulan berjalan', function (?string $bulan) {
+    $this->get(route('indikasi-stunting', ['bulan' => $bulan]))
+        ->assertInertia(fn ($page) => $page
+            ->where('bulan.nilai', '2026-11')
+            ->where('bulan.berikutnya', null)
+            ->where('indikasiStunting.totalBalita', 0));
+})->with([null, '2026-12', '2026-13', 'November', '1999-12']);
+
+test('unduh CSV ringkasan indikasi stunting per bulan', function () {
+    $sangatPendek = balita_stunting(['jenis_kelamin' => 'L', 'tanggal_lahir' => '2025-01-01']);
+    ukur_tb($sangatPendek, '2026-10-05', -3.5);
+
+    $pendek = balita_stunting(['jenis_kelamin' => 'P', 'tanggal_lahir' => '2025-02-01']);
+    ukur_tb($pendek, '2026-10-05', -2.5);
+
+    $normal = balita_stunting(['jenis_kelamin' => 'P', 'tanggal_lahir' => '2025-03-01']);
+    ukur_tb($normal, '2026-10-05', -1.0);
+
+    $respons = $this->get(route('indikasi-stunting.unduh', ['tahun' => '2026']));
+    $respons->assertOk()
+        ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
+        ->assertDownload('indikasi-stunting_11-11-2026.csv');
+
+    $isi = $respons->streamedContent();
+
+    expect($isi)->toStartWith("\xEF\xBB\xBF")
+        ->and(explode("\r\n", substr($isi, 3)))->toBe([
+            'Bulan;"Balita sasaran";"Diukur TB/U";"Belum diukur";"Pendek (anak)";"Sangat pendek (anak)";"Stunting (anak)";"Stunting (%)";"Sangat pendek (%)"',
+            '"Januari 2026";3;0;3;0;0;0;;',
+            '"Februari 2026";3;0;3;0;0;0;;',
+            '"Maret 2026";3;0;3;0;0;0;;',
+            '"April 2026";3;0;3;0;0;0;;',
+            '"Mei 2026";3;0;3;0;0;0;;',
+            '"Juni 2026";3;0;3;0;0;0;;',
+            '"Juli 2026";3;0;3;0;0;0;;',
+            '"Agustus 2026";3;0;3;0;0;0;;',
+            '"September 2026";3;0;3;0;0;0;;',
+            '"Oktober 2026";3;3;0;1;1;2;66,7;33,3',
+            '"November 2026";3;3;0;1;1;2;66,7;33,3',
+            '',
+        ]);
+
+    $baris = fn (array $query) => count(explode("\r\n", trim($this->get(route('indikasi-stunting.unduh', $query))->streamedContent()))) - 1;
+    expect($baris(['tahun' => '2025']))->toBe(12)
+        ->and($baris(['tahun' => '2027']))->toBe(11)
+        ->and($baris(['tahun' => 'abc']))->toBe(11);
 });

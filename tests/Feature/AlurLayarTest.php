@@ -122,7 +122,7 @@ test('pintasan lima meja dan menu lain dapat dibuka (FR-08)', function (string $
     kader_dengan_meja(1);
 
     $this->get($url)->assertOk();
-})->with(['/meja/1', '/meja/2', '/meja/3', '/meja/4', '/meja/5', '/data-anak', '/rekap-imunisasi', '/data-posyandu', '/lainnya']);
+})->with(['/meja/1', '/meja/2', '/meja/3', '/meja/4', '/meja/5', '/data-anak', '/rekap-imunisasi', '/indikasi-stunting', '/data-posyandu', '/lainnya']);
 
 test('nomor meja di luar 1 sampai 5 tidak ditemukan', function () {
     kader_dengan_meja(1);
