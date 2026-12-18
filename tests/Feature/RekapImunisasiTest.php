@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 
 /*
 | S18 Rekapitulasi Imunisasi (PRD 4.10): FR-55 dan FR-56. Baris = semua
-| balita (0–59 bulan) pada akhir periode sesuai saringan dusun.
+| balita (0–59 bulan) pada akhir periode.
 */
 
 beforeEach(function () {
@@ -41,7 +41,7 @@ function rekap(array $query = [])
 test('rekap memakai periode bawaan 1 Januari sampai hari ini dan kolom dosis Tabel 29 (FR-55)', function () {
     rekap()->assertInertia(fn ($page) => $page
         ->component('rekap-imunisasi/index')
-        ->where('penyaring', ['dari' => '2026-01-01', 'sampai' => '2026-11-11', 'vaksin' => null, 'dusun' => null])
+        ->where('penyaring', ['dari' => '2026-01-01', 'sampai' => '2026-11-11', 'vaksin' => null])
         ->where('galatPeriode', null)
         ->where('adaAnak', false)
         ->has('kolom', 21)
@@ -66,8 +66,8 @@ test('jadwal acuan memakai kolom umur tabel Pelayanan Imunisasi Buku KIA hlm. 12
 });
 
 test('semua balita tampil; sel berisi tanggal dalam periode dan tanda Buku KIA (FR-55, FR-66)', function () {
-    $raka = Anak::factory()->create(['nama' => 'Raka', 'tanggal_lahir' => '2026-02-01', 'dusun' => 'Melati']);
-    $ayu = Anak::factory()->create(['nama' => 'Ayu', 'tanggal_lahir' => '2025-06-01', 'dusun' => 'Mawar']);
+    $raka = Anak::factory()->create(['nama' => 'Raka', 'tanggal_lahir' => '2026-02-01']);
+    $ayu = Anak::factory()->create(['nama' => 'Ayu', 'tanggal_lahir' => '2025-06-01']);
     imunisasi($raka, 'BCG', '2026-03-05');
     imunisasi($raka, 'OPV 1', '2026-03-05', SumberData::BukuKia);
     imunisasi($raka, 'MR 1', '2025-12-30');
@@ -104,14 +104,14 @@ test('ringkasan jumlah anak per vaksin dan per dosis (FR-56)', function () {
         ->where('jumlahPerDosis.0', 0));
 });
 
-test('saring periode, jenis vaksin, dan dusun (FR-56)', function () {
-    $melati = Anak::factory()->create(['nama' => 'Melati', 'tanggal_lahir' => '2025-01-10', 'dusun' => 'Melati']);
-    Anak::factory()->create(['nama' => 'Mawar', 'tanggal_lahir' => '2025-01-10', 'dusun' => 'Mawar']);
+test('saring periode dan jenis vaksin (FR-56)', function () {
+    $melati = Anak::factory()->create(['nama' => 'Melati', 'tanggal_lahir' => '2025-01-10']);
+    Anak::factory()->create(['nama' => 'Mawar', 'tanggal_lahir' => '2025-01-10']);
     imunisasi($melati, 'DPT-HB-Hib 1', '2025-03-10');
     imunisasi($melati, 'DPT-HB-Hib 4', '2026-07-10');
     imunisasi($melati, 'BCG', '2025-02-10');
 
-    rekap(['dari' => '2025-01-01', 'sampai' => '2026-11-11', 'vaksin' => 'DPT-HB-Hib', 'dusun' => 'Melati'])
+    rekap(['dari' => '2025-01-01', 'sampai' => '2026-11-11', 'vaksin' => 'DPT-HB-Hib'])
         ->assertInertia(fn ($page) => $page
             ->where('penyaring.vaksin', 'DPT-HB-Hib')
             ->where('kolom', [
@@ -120,8 +120,10 @@ test('saring periode, jenis vaksin, dan dusun (FR-56)', function () {
                 ['kode' => 'DPT-HB-Hib 3', 'nama' => 'DPT-HB-Hib 3'],
                 ['kode' => 'DPT-HB-Hib 4', 'nama' => 'DPT-HB-Hib lanjutan (4)'],
             ])
-            ->has('baris', 1)
-            ->where('baris.0.sel', [
+            ->has('baris', 2)
+            ->where('baris.0.nama', 'Mawar')
+            ->where('baris.1.nama', 'Melati')
+            ->where('baris.1.sel', [
                 ['tanggal' => '10 Mar 2025', 'dariBukuKia' => false],
                 null,
                 null,
@@ -129,8 +131,8 @@ test('saring periode, jenis vaksin, dan dusun (FR-56)', function () {
             ])
             ->where('cakupan', [['kode' => 'DPT-HB-Hib', 'nama' => 'DPT-HB-Hib', 'jumlah' => 1]]));
 
-    rekap(['dari' => '2026-01-01', 'sampai' => '2026-06-30', 'vaksin' => 'DPT-HB-Hib', 'dusun' => 'Melati'])
-        ->assertInertia(fn ($page) => $page->where('baris.0.sel', [null, null, null, null]));
+    rekap(['dari' => '2026-01-01', 'sampai' => '2026-06-30', 'vaksin' => 'DPT-HB-Hib'])
+        ->assertInertia(fn ($page) => $page->where('baris.1.sel', [null, null, null, null]));
 });
 
 test('hanya balita 0–59 bulan pada akhir periode; anak terhapus tidak tampil', function () {
@@ -150,9 +152,9 @@ test('hanya balita 0–59 bulan pada akhir periode; anak terhapus tidak tampil',
 });
 
 test('penyaring tidak sah diabaikan; sampai sebelum dari ditolak dengan pesan', function () {
-    rekap(['dari' => '2026-02-30', 'sampai' => '2027-01-01', 'vaksin' => 'XYZ', 'dusun' => ' '])
+    rekap(['dari' => '2026-02-30', 'sampai' => '2027-01-01', 'vaksin' => 'XYZ'])
         ->assertInertia(fn ($page) => $page
-            ->where('penyaring', ['dari' => '2026-01-01', 'sampai' => '2026-11-11', 'vaksin' => null, 'dusun' => null]));
+            ->where('penyaring', ['dari' => '2026-01-01', 'sampai' => '2026-11-11', 'vaksin' => null]));
 
     rekap(['dari' => '2026-05-01', 'sampai' => '2026-04-01'])->assertInertia(fn ($page) => $page
         ->where('galatPeriode', 'Tanggal sampai tidak boleh sebelum tanggal dari.')
@@ -164,13 +166,11 @@ test('unduh CSV rekap sesuai PRD 7.3: BOM, titik koma, DD/MM/YYYY, NIK teks, bar
         'nama' => 'Nayla',
         'nik' => '1871010101010042',
         'tanggal_lahir' => '2026-01-10',
-        'dusun' => 'Melati',
     ]);
     Anak::factory()->lakiLaki()->create([
         'nama' => 'Raka',
         'nik' => null,
         'tanggal_lahir' => '2026-02-01',
-        'dusun' => 'Melati',
     ]);
     imunisasi($nayla, 'PCV 1', '2026-03-10', SumberData::BukuKia);
     imunisasi($nayla, 'PCV 2', '2026-04-10');
@@ -184,10 +184,10 @@ test('unduh CSV rekap sesuai PRD 7.3: BOM, titik koma, DD/MM/YYYY, NIK teks, bar
 
     expect($isi)->toStartWith("\xEF\xBB\xBF")
         ->and(explode("\r\n", substr($isi, 3)))->toBe([
-            'Nama;NIK;"Jenis Kelamin";"Tanggal Lahir";Dusun;"PCV 1";"PCV 2";"PCV 3"',
-            'Nayla;"=""1871010101010042""";Perempuan;10/01/2026;Melati;10/03/2026;10/04/2026;',
-            'Raka;;Laki-laki;01/02/2026;Melati;;;',
-            '"Jumlah anak";;;;;1;1;0',
+            'Nama;NIK;"Jenis Kelamin";"Tanggal Lahir";"PCV 1";"PCV 2";"PCV 3"',
+            'Nayla;"=""1871010101010042""";Perempuan;10/01/2026;10/03/2026;10/04/2026;',
+            'Raka;;Laki-laki;01/02/2026;;;',
+            '"Jumlah anak";;;;1;1;0',
             '',
         ]);
 });
