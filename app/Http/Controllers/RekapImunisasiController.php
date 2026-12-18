@@ -15,8 +15,8 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * S18 Rekapitulasi Imunisasi (PRD 4.10, DESIGN 6.5): penyaring periode,
- * jenis vaksin, dan dusun; tile cakupan per vaksin; tabel anak × vaksin
+ * S18 Rekapitulasi Imunisasi (PRD 4.10, DESIGN 6.5): penyaring periode
+ * dan jenis vaksin; tile cakupan per vaksin; tabel anak × vaksin
  * (FR-55, FR-56) dan unduh CSV (FR-58). Penandaan imunisasi terlambat
  * (FR-57) menunggu tabel Pelayanan Imunisasi Buku KIA.
  */
@@ -45,7 +45,6 @@ class RekapImunisasiController extends Controller
             'galatPeriode' => $penyaring['galat'],
             'hariIni' => today()->toDateString(),
             'adaAnak' => Anak::query()->exists(),
-            'daftarDusun' => Anak::query()->distinct()->orderBy('dusun')->pluck('dusun'),
             'daftarVaksin' => collect(RekapImunisasi::daftarKelompok())
                 ->map(fn (string $nama, string $kode) => ['nilai' => $kode, 'label' => $nama])
                 ->values(),
@@ -57,7 +56,6 @@ class RekapImunisasiController extends Controller
                 'nama' => $satu['anak']->nama,
                 'jenisKelamin' => $satu['anak']->jenis_kelamin->value,
                 'umurBulan' => Umur::bulanPenuh($satu['anak']->tanggal_lahir),
-                'dusun' => $satu['anak']->dusun,
                 'sel' => collect($satu['sel'])->map(fn (?array $sel) => $sel === null ? null : [
                     'tanggal' => Tanggal::singkat($sel['tanggal']),
                     'dariBukuKia' => $sel['dariBukuKia'],
@@ -175,13 +173,12 @@ class RekapImunisasiController extends Controller
             BerkasCsv::teks($satu['anak']->nik),
             $satu['anak']->jenis_kelamin->label(),
             BerkasCsv::tanggal($satu['anak']->tanggal_lahir),
-            $satu['anak']->dusun,
             ...array_values(array_map(fn (?array $sel) => BerkasCsv::tanggal($sel['tanggal'] ?? null), $satu['sel'])),
         ], $baris);
-        $isi[] = ['Jumlah anak', '', '', '', '', ...array_values($rekap->jumlahPerDosis($baris))];
+        $isi[] = ['Jumlah anak', '', '', '', ...array_values($rekap->jumlahPerDosis($baris))];
 
         return BerkasCsv::unduh('rekap-imunisasi', [
-            'Nama', 'NIK', 'Jenis Kelamin', 'Tanggal Lahir', 'Dusun',
+            'Nama', 'NIK', 'Jenis Kelamin', 'Tanggal Lahir',
             ...array_keys($kolom),
         ], $isi);
     }
@@ -189,9 +186,9 @@ class RekapImunisasiController extends Controller
     /**
      * Penyaring dari query string. Tanggal yang tidak sah memakai bawaan
      * (1 Januari tahun berjalan sampai hari ini); tanggal sampai dibatasi
-     * hari ini. Kelompok vaksin atau dusun yang tidak dikenal diabaikan.
+     * hari ini. Kelompok vaksin yang tidak dikenal diabaikan.
      *
-     * @return array{dari: string, sampai: string, vaksin: string|null, dusun: string|null, galat: string|null}
+     * @return array{dari: string, sampai: string, vaksin: string|null, galat: string|null}
      */
     private function penyaring(Request $request): array
     {
@@ -204,13 +201,11 @@ class RekapImunisasiController extends Controller
         }
 
         $vaksin = (string) $request->query('vaksin');
-        $dusun = trim((string) $request->query('dusun'));
 
         return [
             'dari' => $dari->toDateString(),
             'sampai' => $sampai->toDateString(),
             'vaksin' => array_key_exists($vaksin, RekapImunisasi::daftarKelompok()) ? $vaksin : null,
-            'dusun' => $dusun === '' ? null : $dusun,
             'galat' => $sampai->lessThan($dari) ? 'Tanggal sampai tidak boleh sebelum tanggal dari.' : null,
         ];
     }
@@ -226,14 +221,13 @@ class RekapImunisasiController extends Controller
         return $tanggal !== null && $tanggal->toDateString() === $nilai ? $tanggal : null;
     }
 
-    /** @param  array{dari: string, sampai: string, vaksin: string|null, dusun: string|null, galat: string|null}  $penyaring */
+    /** @param  array{dari: string, sampai: string, vaksin: string|null, galat: string|null}  $penyaring */
     private function rekap(array $penyaring): RekapImunisasi
     {
         return new RekapImunisasi(
             CarbonImmutable::parse($penyaring['dari']),
             CarbonImmutable::parse($penyaring['sampai']),
             $penyaring['vaksin'],
-            $penyaring['dusun'],
         );
     }
 }
