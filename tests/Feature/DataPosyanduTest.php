@@ -108,12 +108,13 @@ function balita_skdn(array $atribut = []): Anak
     return Anak::factory()->create(['created_at' => '2026-01-02 08:00', ...$atribut]);
 }
 
-function timbang(Anak $anak, string $tanggal, ?StatusNT $status, SumberData $sumber = SumberData::Posyandu): Pengukuran
+function timbang(Anak $anak, string $tanggal, ?StatusNT $status, SumberData $sumber = SumberData::Posyandu, ?string $pbTb = '100'): Pengukuran
 {
     return Pengukuran::factory()->for($anak)->create([
         'tanggal_ukur' => $tanggal,
         'status_nt' => $status,
         'sumber' => $sumber,
+        'pb_tb' => $pbTb,
     ]);
 }
 
@@ -215,10 +216,10 @@ test('unduh CSV rekap Data Posyandu per bulan sesuai PRD 7.3 (FR-63)', function 
 
     expect($isi)->toStartWith("\xEF\xBB\xBF")
         ->and(explode("\r\n", substr($isi, 3)))->toBe([
-            'Bulan;S;K;D;N;"D/S (%)";"N/D (%)";"Imunisasi (dosis)";"Vitamin A biru";"Vitamin A merah";"Obat cacing"',
-            '"Januari 2026";2;1;1;0;50,0;0,0;0;0;0;0',
-            '"Februari 2026";2;1;2;1;100,0;50,0;0;0;1;0',
-            '"Maret 2026";2;1;0;0;0,0;;0;0;0;0',
+            'Bulan;S;K;D;N;"D/S (%)";"N/D (%)";"Imunisasi (dosis)";"Vitamin A biru";"Vitamin A merah";"Obat cacing";"Diukur TB/U";"Stunting (anak)";"Sangat pendek (anak)";"Stunting (%)";"Sangat pendek (%)"',
+            '"Januari 2026";2;1;1;0;50,0;0,0;0;0;0;0;1;0;0;0,0;0,0',
+            '"Februari 2026";2;1;2;1;100,0;50,0;0;0;1;0;2;0;0;0,0;0,0',
+            '"Maret 2026";2;1;0;0;0,0;;0;0;0;0;2;0;0;0,0;0,0',
             '',
         ]);
 
