@@ -3,20 +3,13 @@
 namespace App\Http\Requests;
 
 /**
- * Batas nilai ukur dan format desimal (PRD 7.2, FR-20, FR-22): koma dan
- * titik diterima, disimpan satu format, maksimal satu angka di belakang
- * koma. Dipakai formulir Tambah Anak (ukuran Buku KIA) dan Meja 2.
+ * Format angka ukur (PRD 7.2, FR-20, FR-22): koma dan titik diterima,
+ * disimpan dalam satu format, maksimal dua angka di belakang koma. Nilai di
+ * luar batas wajar tidak ditolak, melainkan diperingatkan di layar dan
+ * dicatat sebagai peringatan (PeringatanUkur).
  */
 trait BatasUkur
 {
-    /** @var array<string, array{0: float, 1: float, 2: string}> */
-    protected static array $batasUkur = [
-        'bb' => [1.0, 35.0, 'kg'],
-        'pb_tb' => [40.0, 130.0, 'cm'],
-        'lila' => [7.0, 25.0, 'cm'],
-        'lk' => [28.0, 60.0, 'cm'],
-    ];
-
     /**
      * Mengganti koma dengan titik sebelum validasi.
      *
@@ -39,34 +32,45 @@ trait BatasUkur
     }
 
     /**
+     * Aturan angka desimal dua tempat untuk isian ukur dan timbang ibu.
+     *
      * @return list<string>
      */
-    protected function aturanUkur(string $jenis, bool $wajib = false): array
+    protected function aturanDesimal(bool $wajib = false): array
     {
-        [$min, $maks] = self::$batasUkur[$jenis];
-
         return [
             $wajib ? 'required' : 'nullable',
-            'regex:/^\d+(\.\d)?$/',
+            'regex:/^\d+(\.\d{1,2})?$/',
             'numeric',
-            "between:{$min},{$maks}",
+            'gt:0',
+            'max:999.99',
         ];
     }
 
     /**
-     * Pesan batas dengan koma desimal, misalnya "Isi antara 40,0 dan 130,0 cm."
+     * @return list<string>
+     */
+    protected function aturanUkur(string $jenis, bool $wajib = false): array
+    {
+        unset($jenis);
+
+        return $this->aturanDesimal($wajib);
+    }
+
+    /**
+     * Pesan format angka desimal dengan koma, misalnya "8,5".
      *
      * @return array<string, string>
      */
     protected function pesanUkur(string $kolom, string $jenis): array
     {
-        [$min, $maks, $satuan] = self::$batasUkur[$jenis];
-        $teks = fn (float $angka) => number_format($angka, 1, ',', '');
+        unset($jenis);
 
         return [
-            "{$kolom}.between" => "Isi antara {$teks($min)} dan {$teks($maks)} {$satuan}.",
-            "{$kolom}.regex" => 'Tulis angka dengan paling banyak satu angka di belakang koma, misalnya 8,5.',
-            "{$kolom}.numeric" => 'Tulis angka dengan paling banyak satu angka di belakang koma, misalnya 8,5.',
+            "{$kolom}.regex" => 'Tulis angka dengan paling banyak dua angka di belakang koma, misalnya 8,5.',
+            "{$kolom}.numeric" => 'Tulis angka dengan paling banyak dua angka di belakang koma, misalnya 8,5.',
+            "{$kolom}.gt" => 'Tulis angka lebih dari 0.',
+            "{$kolom}.max" => 'Angka terlalu besar; periksa kembali isian.',
         ];
     }
 }

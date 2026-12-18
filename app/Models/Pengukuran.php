@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Hasil ukur (PRD 7.1). Nilai satu desimal, z-score dua desimal (PRD 5.6).
- * z-score dan status N/T belum dihitung di Fase 1.
+ * Hasil ukur (PRD 7.1). Nilai ukur dua desimal, z-score dua desimal (PRD 5.6).
+ * bb_ibu dan tb_ibu menyimpan data timbang ibu (opsional, mis. busui).
  *
  * @property int $id
  * @property int $anak_id
@@ -27,6 +27,8 @@ use Illuminate\Support\Carbon;
  * @property CaraUkur|null $cara_ukur
  * @property string|null $lila
  * @property string|null $lk
+ * @property string|null $bb_ibu
+ * @property string|null $tb_ibu
  * @property string|null $imt
  * @property string|null $zscore_bb_u
  * @property string|null $zscore_pb_tb_u
@@ -38,7 +40,7 @@ use Illuminate\Support\Carbon;
 #[Table('pengukuran')]
 #[Fillable([
     'anak_id', 'kunjungan_id', 'tanggal_ukur', 'sumber',
-    'bb', 'pb_tb', 'cara_ukur', 'lila', 'lk', 'imt',
+    'bb', 'pb_tb', 'cara_ukur', 'lila', 'lk', 'bb_ibu', 'tb_ibu', 'imt',
     'zscore_bb_u', 'zscore_pb_tb_u', 'zscore_bb_pb_tb', 'zscore_imt_u',
     'zscore_lk_u', 'status_nt',
 ])]
@@ -57,11 +59,13 @@ class Pengukuran extends Model
             'sumber' => SumberData::class,
             'cara_ukur' => CaraUkur::class,
             'status_nt' => StatusNT::class,
-            'bb' => 'decimal:1',
-            'pb_tb' => 'decimal:1',
-            'lila' => 'decimal:1',
-            'lk' => 'decimal:1',
-            'imt' => 'decimal:1',
+            'bb' => 'decimal:2',
+            'pb_tb' => 'decimal:2',
+            'lila' => 'decimal:2',
+            'lk' => 'decimal:2',
+            'bb_ibu' => 'decimal:2',
+            'tb_ibu' => 'decimal:2',
+            'imt' => 'decimal:2',
             'zscore_bb_u' => 'decimal:2',
             'zscore_pb_tb_u' => 'decimal:2',
             'zscore_bb_pb_tb' => 'decimal:2',

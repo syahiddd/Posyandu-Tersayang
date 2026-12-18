@@ -99,8 +99,8 @@ test('pengukuran lama: koma desimal, batas PRD 7.2, minimal satu ukuran (FR-65)'
     ])->assertSessionHasNoErrors();
 
     $ukur = $this->anak->pengukuran()->sole();
-    expect($ukur->bb)->toBe('9.4')
-        ->and($ukur->pb_tb)->toBe('76.5')
+    expect($ukur->bb)->toBe('9.40')
+        ->and($ukur->pb_tb)->toBe('76.50')
         ->and($ukur->lila)->toBeNull()
         ->and($ukur->sumber)->toBe(SumberData::BukuKia)
         ->and($ukur->kunjungan_id)->toBeNull();
@@ -108,8 +108,11 @@ test('pengukuran lama: koma desimal, batas PRD 7.2, minimal satu ukuran (FR-65)'
     simpan_riwayat(['jenis' => 'pengukuran', 'tanggal' => today()->subMonths(5)->toDateString()])
         ->assertSessionHasErrors(['bb' => 'Isi paling sedikit satu ukuran.']);
 
+    simpan_riwayat(['jenis' => 'pengukuran', 'tanggal' => today()->subMonths(5)->toDateString(), 'bb' => '9,555'])
+        ->assertSessionHasErrors(['bb' => 'Tulis angka dengan paling banyak dua angka di belakang koma, misalnya 8,5.']);
+
     simpan_riwayat(['jenis' => 'pengukuran', 'tanggal' => today()->subMonths(5)->toDateString(), 'bb' => '40', 'lk' => '8,55'])
-        ->assertSessionHasErrors(['bb' => 'Isi antara 1,0 dan 35,0 kg.', 'lk']);
+        ->assertSessionHasNoErrors();
 
     simpan_riwayat(['jenis' => 'pengukuran', 'tanggal' => today()->subMonths(6)->toDateString(), 'bb' => '9,5'])
         ->assertSessionHasErrors(['tanggal' => 'Sudah ada pengukuran pada tanggal ini.']);

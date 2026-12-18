@@ -20,6 +20,7 @@ function data_anak(array $ganti = []): array
     return [
         'nama' => 'Nayla Putri',
         'jenis_kelamin' => 'P',
+        'kategori' => 'balita',
         'tempat_lahir' => 'Bandar Lampung',
         'tanggal_lahir' => today()->subMonths(18)->toDateString(),
         'nik' => '1871010101010042',
@@ -31,7 +32,7 @@ function data_anak(array $ganti = []): array
         'no_hp' => '0812-3456-7890',
         'alamat' => 'Jl. Melati No. 5',
         'rt' => '3',
-        'rw' => '1',
+        'rw' => '1A',
         ...$ganti,
     ];
 }
@@ -97,11 +98,40 @@ test('tambah anak menyimpan data dan ukuran Buku KIA dengan koma desimal (FR-10)
 
     $pengukuran = $anak->pengukuran()->sole();
     expect($pengukuran->sumber)->toBe(SumberData::BukuKia)
-        ->and($pengukuran->bb)->toBe('8.5')
-        ->and($pengukuran->pb_tb)->toBe('72.0')
+        ->and($pengukuran->bb)->toBe('8.50')
+        ->and($pengukuran->pb_tb)->toBe('72.00')
         ->and($pengukuran->kunjungan_id)->toBeNull();
 
     $this->get(route('meja1.anak', $anak))->assertOk()->assertInertia(fn ($page) => $page->component('meja1/anak-tersimpan'));
+});
+
+test('NIK ibu 15 digit, kategori busui, dan ukuran dua desimal diterima', function () {
+    $this->post(route('meja1.simpan'), data_anak([
+        'kategori' => 'busui',
+        'nik_ibu' => '180105670740002',
+        'ukur_tanggal' => today()->toDateString(),
+        'ukur_bb' => '8,41',
+        'ukur_pb_tb' => '72,25',
+    ]))->assertSessionHasNoErrors();
+
+    $anak = Anak::query()->where('nama', 'Nayla Putri')->sole();
+    $pengukuran = $anak->pengukuran()->sole();
+    expect($anak->kategori)->toBe('busui')
+        ->and($anak->nik_ibu)->toBe('180105670740002')
+        ->and($pengukuran->bb)->toBe('8.41')
+        ->and($pengukuran->pb_tb)->toBe('72.25');
+});
+
+test('nilai ukur di luar batas wajar tetap tersimpan dengan peringatan lunak', function () {
+    $this->post(route('meja1.simpan'), data_anak([
+        'ukur_tanggal' => today()->toDateString(),
+        'ukur_bb' => '35,1',
+        'ukur_pb_tb' => '39,9',
+    ]))->assertSessionHasNoErrors();
+
+    $pengukuran = Anak::query()->where('nama', 'Nayla Putri')->sole()->pengukuran()->sole();
+    expect($pengukuran->bb)->toBe('35.10')
+        ->and($pengukuran->pb_tb)->toBe('39.90');
 });
 
 test('tanpa ukuran Buku KIA tidak membuat data pengukuran', function () {
@@ -132,9 +162,8 @@ test('isian wajib dan aturan PRD 7.2 divalidasi', function (array $ganti, string
     'RT bukan angka' => [['rt' => 'tiga'], 'rt'],
     'alamat kosong' => [['alamat' => ''], 'alamat'],
     'punya Buku KIA belum dipilih' => [['punya_buku_kia' => ''], 'punya_buku_kia'],
-    'BB di atas 35' => [['ukur_tanggal' => today()->toDateString(), 'ukur_bb' => '35,1'], 'ukur_bb'],
-    'PB di bawah 40' => [['ukur_tanggal' => today()->toDateString(), 'ukur_pb_tb' => '39,9'], 'ukur_pb_tb'],
-    'dua angka di belakang koma' => [['ukur_tanggal' => today()->toDateString(), 'ukur_bb' => '8,55'], 'ukur_bb'],
+    'kategori tidak dikenal' => [['kategori' => 'lainnya'], 'kategori'],
+    'tiga angka di belakang koma' => [['ukur_tanggal' => today()->toDateString(), 'ukur_bb' => '8,555'], 'ukur_bb'],
     'ukur tanpa tanggal' => [['ukur_bb' => '8,5'], 'ukur_tanggal'],
     'ukur sebelum lahir' => [['ukur_tanggal' => today()->subYears(3)->toDateString(), 'ukur_bb' => '8,5'], 'ukur_tanggal'],
 ]);
@@ -143,9 +172,9 @@ test('nomor HP +62 diterima', function () {
     $this->post(route('meja1.simpan'), data_anak(['no_hp' => '+6281234567890']))->assertSessionHasNoErrors();
 });
 
-test('pesan batas nilai memakai koma desimal dan satuan', function () {
-    $this->post(route('meja1.simpan'), data_anak(['ukur_tanggal' => today()->toDateString(), 'ukur_pb_tb' => '7,2']))
-        ->assertSessionHasErrors(['ukur_pb_tb' => 'Isi antara 40,0 dan 130,0 cm.']);
+test('pesan format angka memakai koma desimal', function () {
+    $this->post(route('meja1.simpan'), data_anak(['ukur_tanggal' => today()->toDateString(), 'ukur_pb_tb' => '72,255']))
+        ->assertSessionHasErrors(['ukur_pb_tb' => 'Tulis angka dengan paling banyak dua angka di belakang koma, misalnya 8,5.']);
 });
 
 test('NIK yang sudah terdaftar ditolak dan data anak pemiliknya ditampilkan (FR-11)', function () {

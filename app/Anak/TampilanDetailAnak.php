@@ -5,6 +5,7 @@ namespace App\Anak;
 use App\Enums\JenisLayanan;
 use App\Enums\StatusAntrean;
 use App\Enums\SumberData;
+use App\Gizi\PeringatanUkur;
 use App\Models\Anak;
 use App\Models\Kunjungan;
 use App\Models\Layanan;
@@ -30,6 +31,7 @@ final class TampilanDetailAnak
             'id' => $anak->id,
             'nama' => $anak->nama,
             'jenisKelamin' => $anak->jenis_kelamin->value,
+            'kategori' => $anak->kategori ?? 'balita',
             'umurBulan' => Umur::bulanPenuh($anak->tanggal_lahir),
             'tempatLahir' => $anak->tempat_lahir,
             'tanggalLahir' => Tanggal::singkat($anak->tanggal_lahir),
@@ -54,23 +56,34 @@ final class TampilanDetailAnak
      */
     public static function pengukuran(Anak $anak): array
     {
-        return $anak->pengukuran()
+        $daftar = $anak->pengukuran()
             ->orderByDesc('tanggal_ukur')
             ->orderByDesc('id')
             ->get()
-            ->map(fn (Pengukuran $ukur) => [
-                'id' => $ukur->id,
-                'tanggal' => Tanggal::singkat($ukur->tanggal_ukur),
-                'umurBulan' => Umur::bulanPenuh($anak->tanggal_lahir, $ukur->tanggal_ukur),
-                'bb' => $ukur->bb,
-                'pbTb' => $ukur->pb_tb,
-                'caraUkur' => $ukur->cara_ukur?->value,
-                'lila' => $ukur->lila,
-                'lk' => $ukur->lk,
-                'statusNt' => $ukur->status_nt?->value,
-                'dariBukuKia' => $ukur->sumber === SumberData::BukuKia,
-            ])
-            ->values()
+            ->values();
+
+        return $daftar
+            ->map(function (Pengukuran $ukur, int $indeks) use ($anak, $daftar) {
+                $sebelumnya = $daftar->get($indeks + 1);
+
+                return [
+                    'id' => $ukur->id,
+                    'tanggal' => Tanggal::singkat($ukur->tanggal_ukur),
+                    'umurBulan' => Umur::bulanPenuh($anak->tanggal_lahir, $ukur->tanggal_ukur),
+                    'bb' => $ukur->bb,
+                    'pbTb' => $ukur->pb_tb,
+                    'caraUkur' => $ukur->cara_ukur?->value,
+                    'lila' => $ukur->lila,
+                    'lk' => $ukur->lk,
+                    'bbIbu' => $ukur->bb_ibu,
+                    'tbIbu' => $ukur->tb_ibu,
+                    'peringatan' => PeringatanUkur::ringkas(
+                        PeringatanUkur::untukPengukuran($ukur, $sebelumnya),
+                    ),
+                    'statusNt' => $ukur->status_nt?->value,
+                    'dariBukuKia' => $ukur->sumber === SumberData::BukuKia,
+                ];
+            })
             ->all();
     }
 
@@ -137,6 +150,7 @@ final class TampilanDetailAnak
             'id' => $anak->id,
             'nama' => $anak->nama,
             'jenis_kelamin' => $anak->jenis_kelamin->value,
+            'kategori' => $anak->kategori ?? 'balita',
             'tempat_lahir' => $anak->tempat_lahir ?? '',
             'tanggal_lahir' => $anak->tanggal_lahir->toDateString(),
             'nik' => $anak->nik ?? '',

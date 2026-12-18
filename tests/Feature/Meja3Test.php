@@ -38,8 +38,8 @@ test('layar Meja 3 menampilkan hasil ukur hari ini dan NIK tersamar (FR-24, NFR-
         ->component('kunjungan/pendataan')
         ->where('anak.nikSamar', '1871••••••••0042')
         ->missing('anak.nik')
-        ->where('sekarang.bb', '13.2')
-        ->where('sekarang.pb_tb', '88.0')
+        ->where('sekarang.bb', '13.20')
+        ->where('sekarang.pb_tb', '88.00')
         ->where('sekarang.cara_ukur', 'berdiri')
         ->where('sekarang.lila', null));
 });
@@ -53,8 +53,8 @@ test('perbandingan memakai kunjungan sebelumnya (FR-25)', function () {
     ]);
 
     $this->get(route('kunjungan.layar', $k))->assertInertia(fn ($page) => $page
-        ->where('sebelumnya.bb', '13.0')
-        ->where('sebelumnya.pb_tb', '87.4')
+        ->where('sebelumnya.bb', '13.00')
+        ->where('sebelumnya.pb_tb', '87.40')
         ->where('penimbangan.status', 'N')
         ->where('penimbangan.kenaikanGram', 200)
         ->where('penimbangan.kbmGram', 200));
@@ -67,7 +67,7 @@ test('kunjungan pertama memakai data Buku KIA dari pendaftaran sebagai pembandin
         'bb' => '12.9',
     ]);
 
-    $this->get(route('kunjungan.layar', $k))->assertInertia(fn ($page) => $page->where('sebelumnya.bb', '12.9'));
+    $this->get(route('kunjungan.layar', $k))->assertInertia(fn ($page) => $page->where('sebelumnya.bb', '12.90'));
 });
 
 test('tidak ada nilai ukur yang dapat diubah dari Meja 3 (kriteria 4.5)', function () {
@@ -76,7 +76,7 @@ test('tidak ada nilai ukur yang dapat diubah dari Meja 3 (kriteria 4.5)', functi
     $this->put(route('kunjungan.pengukuran', $k), ['bb' => '20', 'pb_tb' => '90', 'cara_ukur' => 'berdiri'])
         ->assertSessionHasErrors(['kunjungan' => 'Anak ini tidak sedang di Meja 2.']);
 
-    expect($k->pengukuran()->sole()->bb)->toBe('13.2');
+    expect($k->pengukuran()->sole()->bb)->toBe('13.20');
 });
 
 test('ASI eksklusif diisi untuk umur 0–6 bulan saja (FR-27)', function (int $umur, bool $isian) {

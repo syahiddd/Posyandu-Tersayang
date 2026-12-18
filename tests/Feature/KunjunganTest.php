@@ -51,15 +51,15 @@ test('NIK tersimpan sebagai teks 16 digit tanpa kehilangan angka nol di depan', 
     expect($anak->fresh()->nik)->toBe('0012345678901234');
 });
 
-test('nilai ukur disimpan satu angka di belakang koma (PRD 5.6)', function () {
+test('nilai ukur disimpan dua angka di belakang koma (PRD 5.6)', function () {
     $kunjungan = Kunjungan::factory()->create();
     $pengukuran = $kunjungan->pengukuran()->create([
         'anak_id' => $kunjungan->anak_id,
         'tanggal_ukur' => today(),
-        'bb' => 8.5,
+        'bb' => 8.41,
         'pb_tb' => 72,
     ]);
 
-    expect($pengukuran->fresh()->bb)->toBe('8.5')
-        ->and($pengukuran->fresh()->pb_tb)->toBe('72.0');
+    expect($pengukuran->fresh()->bb)->toBe('8.41')
+        ->and($pengukuran->fresh()->pb_tb)->toBe('72.00');
 });

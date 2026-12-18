@@ -55,6 +55,8 @@ class PengukuranController extends Controller
                 'cara_ukur' => $sekarang->cara_ukur?->value,
                 'lila' => self::koma($sekarang->lila),
                 'lk' => self::koma($sekarang->lk),
+                'bb_ibu' => self::koma($sekarang->bb_ibu),
+                'tb_ibu' => self::koma($sekarang->tb_ibu),
             ] : $draf,
             'sebelumnya' => $sebelumnya ? [
                 'tanggal' => Tanggal::pendek($sebelumnya->tanggal_ukur),
@@ -91,6 +93,8 @@ class PengukuranController extends Controller
                     'cara_ukur' => $data['cara_ukur'],
                     'lila' => $data['lila'] ?? null,
                     'lk' => $data['lk'] ?? null,
+                    'bb_ibu' => $data['bb_ibu'] ?? null,
+                    'tb_ibu' => $data['tb_ibu'] ?? null,
                 ],
             );
 

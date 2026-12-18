@@ -161,8 +161,8 @@ test('kartu daftar memuat hasil ukur terakhir dan status imunisasi (FR-70)', fun
     }
 
     daftar_anak()->assertInertia(fn ($page) => $page
-        ->where('anak.data.0.ukurTerakhir.bb', '6.2')
-        ->where('anak.data.0.ukurTerakhir.pbTb', '60.5')
+        ->where('anak.data.0.ukurTerakhir.bb', '6.20')
+        ->where('anak.data.0.ukurTerakhir.pbTb', '60.50')
         ->where('anak.data.0.ukurTerakhir.tanggal', fn ($nilai) => $nilai !== null)
         ->where('anak.data.0.imunisasi.sesuai', false)
         ->where('anak.data.0.imunisasi.berikutnya', 'DPT-HB-Hib 1')
@@ -252,7 +252,7 @@ test('detail anak menampilkan identitas lengkap termasuk NIK (FR-51, NFR-05)', f
         'nik' => '1871010101010042',
         'nik_ibu' => '1871010101010001',
         'rt' => 3,
-        'rw' => 1,
+        'rw' => '1A',
     ]);
 
     $this->get(route('data-anak.detail', $anak))->assertOk()->assertInertia(fn ($page) => $page
@@ -289,7 +289,7 @@ test('detail anak memuat riwayat pengukuran, kunjungan, dan layanan; Buku KIA di
 
     $this->get(route('data-anak.detail', $anak))->assertInertia(fn ($page) => $page
         ->has('pengukuran', 2)
-        ->where('pengukuran.0.bb', '9.4')
+        ->where('pengukuran.0.bb', '9.40')
         ->where('pengukuran.0.umurBulan', 13)
         ->where('pengukuran.0.dariBukuKia', false)
         ->where('pengukuran.1.dariBukuKia', true)
@@ -299,6 +299,58 @@ test('detail anak memuat riwayat pengukuran, kunjungan, dan layanan; Buku KIA di
         ->where('layanan.0.jenis', 'Imunisasi')
         ->where('layanan.0.detail', 'MR 1')
         ->where('layanan.0.dariBukuKia', true));
+});
+
+test('kartu dan detail menandai busui, peringatan ukur, dan data timbang ibu (FR-22, FR-70)', function () {
+    $anak = Anak::factory()->create([
+        'kategori' => 'busui',
+        'tanggal_lahir' => today()->subMonths(10),
+    ]);
+    Pengukuran::factory()->for($anak)->create([
+        'tanggal_ukur' => today()->toDateString(),
+        'bb' => '8.41',
+        'pb_tb' => '72.0',
+        'lk' => '70.0',
+        'lila' => '16.0',
+        'bb_ibu' => '58.5',
+        'tb_ibu' => '155',
+    ]);
+
+    daftar_anak()->assertInertia(fn ($page) => $page
+        ->where('anak.data.0.kategori', 'busui')
+        ->where('anak.data.0.ukurTerakhir.bb', '8.41')
+        ->where('anak.data.0.ukurTerakhir.peringatan.tingkat', 'bahaya')
+        ->where('anak.data.0.ukurTerakhir.peringatan.jumlah', 1));
+
+    $this->get(route('data-anak.detail', $anak))->assertInertia(fn ($page) => $page
+        ->where('anak.kategori', 'busui')
+        ->where('pengukuran.0.bb', '8.41')
+        ->where('pengukuran.0.bbIbu', '58.50')
+        ->where('pengukuran.0.tbIbu', '155.00')
+        ->where('pengukuran.0.peringatan.tingkat', 'bahaya')
+        ->where('pengukuran.0.peringatan.jumlah', 1));
+});
+
+test('peringatan kuning muncul untuk perubahan BB yang mencolok (FR-22)', function () {
+    $anak = Anak::factory()->create(['tanggal_lahir' => today()->subMonths(10)]);
+    Pengukuran::factory()->for($anak)->create([
+        'tanggal_ukur' => today()->subMonth()->toDateString(),
+        'bb' => '6.0',
+        'pb_tb' => '68.0',
+    ]);
+    Pengukuran::factory()->for($anak)->create([
+        'tanggal_ukur' => today()->toDateString(),
+        'bb' => '8.0',
+        'pb_tb' => '72.0',
+    ]);
+
+    daftar_anak()->assertInertia(fn ($page) => $page
+        ->where('anak.data.0.ukurTerakhir.peringatan.tingkat', 'waspada')
+        ->where('anak.data.0.ukurTerakhir.peringatan.jumlah', 1));
+
+    $this->get(route('data-anak.detail', $anak))->assertInertia(fn ($page) => $page
+        ->where('pengukuran.0.peringatan.tingkat', 'waspada')
+        ->where('pengukuran.0.peringatan.jumlah', 1));
 });
 
 test('anak yang dihapus tidak dapat dibuka detailnya', function () {

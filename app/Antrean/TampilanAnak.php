@@ -5,6 +5,7 @@ namespace App\Antrean;
 use App\Enums\JenisLayanan;
 use App\Gizi\DeteksiStunting;
 use App\Gizi\HasilAntropometri;
+use App\Gizi\PeringatanUkur;
 use App\Models\Anak;
 use App\Models\Layanan;
 use App\Models\Pengukuran;
@@ -38,6 +39,7 @@ final class TampilanAnak
             'id' => $anak->id,
             'nama' => $anak->nama,
             'jenisKelamin' => $anak->jenis_kelamin->value,
+            'kategori' => $anak->kategori ?? 'balita',
             'umurBulan' => Umur::bulanPenuh($anak->tanggal_lahir),
             'tanggalLahir' => Tanggal::singkat($anak->tanggal_lahir),
             'namaIbu' => $anak->nama_ibu,
@@ -85,6 +87,15 @@ final class TampilanAnak
 
         $jatuhTempo = JadwalImunisasi::jatuhTempo($umur, $sudahImunisasi);
 
+        $riwayatUkur = ($anak->relationLoaded('pengukuran')
+            ? $anak->pengukuran
+            : $anak->pengukuran()->orderBy('tanggal_ukur')->orderBy('id')->get())
+            ->sortBy(fn (Pengukuran $satu) => [$satu->tanggal_ukur->toDateString(), $satu->id])
+            ->values();
+        $sebelumUkurTerakhir = $ukur !== null && $riwayatUkur->count() > 1
+            ? $riwayatUkur->get($riwayatUkur->count() - 2)
+            : null;
+
         return [
             ...self::ringkas($anak),
             'ukurTerakhir' => $ukur === null ? null : [
@@ -92,6 +103,9 @@ final class TampilanAnak
                 // Kolom angka kosong diperlakukan sebagai belum ada nilai.
                 'bb' => $ukur->bb === '' ? null : $ukur->bb,
                 'pbTb' => $ukur->pb_tb === '' ? null : $ukur->pb_tb,
+                'peringatan' => PeringatanUkur::ringkas(
+                    PeringatanUkur::untukPengukuran($ukur, $sebelumUkurTerakhir),
+                ),
             ],
             'imunisasi' => [
                 'sesuai' => $jatuhTempo === [],

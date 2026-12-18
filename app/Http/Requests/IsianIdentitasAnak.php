@@ -14,7 +14,7 @@ trait IsianIdentitasAnak
 {
     /** Kolom yang disimpan ke tabel anak. */
     public const KOLOM_IDENTITAS = [
-        'nama', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'nik', 'no_kk',
+        'nama', 'jenis_kelamin', 'kategori', 'tempat_lahir', 'tanggal_lahir', 'nik', 'no_kk',
         'punya_buku_kia', 'nama_ibu', 'nik_ibu', 'nama_ayah', 'nik_ayah', 'no_hp',
         'alamat', 'rt', 'rw',
     ];
@@ -38,6 +38,7 @@ trait IsianIdentitasAnak
         return [
             'nama' => ['required', 'string', 'max:100'],
             'jenis_kelamin' => ['required', Rule::enum(JenisKelamin::class)],
+            'kategori' => ['nullable', Rule::in(['balita', 'busui'])],
             'tempat_lahir' => ['nullable', 'string', 'max:100'],
             'tanggal_lahir' => ['required', 'date', 'before_or_equal:today'],
             'nik' => ['nullable', 'digits:16', Rule::unique('anak', 'nik')->ignore($abaikan)],
@@ -46,13 +47,14 @@ trait IsianIdentitasAnak
             // Huruf K pada SKDN (FR-61); wajib dipilih, termasuk data lama saat diubah.
             'punya_buku_kia' => ['required', 'boolean'],
             'nama_ibu' => ['required', 'string', 'max:100'],
-            'nik_ibu' => ['nullable', 'digits:16'],
+            // NIK ibu pada data lapangan ada yang 15 digit (mis. data busui).
+            'nik_ibu' => ['nullable', 'digits_between:15,16'],
             'nama_ayah' => ['nullable', 'string', 'max:100'],
             'nik_ayah' => ['nullable', 'digits:16'],
             'no_hp' => ['nullable', 'regex:/^(08\d{8,11}|\+62\d{8,11})$/'],
             'alamat' => ['required', 'string', 'max:255'],
             'rt' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'rw' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'rw' => ['nullable', 'string', 'max:10'],
         ];
     }
 
@@ -62,6 +64,8 @@ trait IsianIdentitasAnak
         return [
             'no_hp.regex' => 'Nomor HP 10 sampai 13 digit, diawali 08 atau +62.',
             'punya_buku_kia.required' => 'Pilih apakah anak punya Buku KIA.',
+            'nik_ibu.digits_between' => 'NIK ibu harus 15 sampai 16 digit.',
+            'kategori.in' => 'Kategori harus balita atau busui.',
         ];
     }
 }

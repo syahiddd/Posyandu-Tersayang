@@ -24,6 +24,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $id
  * @property string $nama
  * @property JenisKelamin $jenis_kelamin
+ * @property string $kategori
  * @property string|null $tempat_lahir
  * @property Carbon $tanggal_lahir
  * @property string|null $nik
@@ -36,12 +37,12 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $no_hp
  * @property string $alamat
  * @property int|null $rt
- * @property int|null $rw
+ * @property string|null $rw
  * @property Carbon|null $deleted_at
  */
 #[Table('anak')]
 #[Fillable([
-    'nama', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'nik', 'no_kk', 'punya_buku_kia',
+    'nama', 'jenis_kelamin', 'kategori', 'tempat_lahir', 'tanggal_lahir', 'nik', 'no_kk', 'punya_buku_kia',
     'nama_ibu', 'nik_ibu', 'nama_ayah', 'nik_ayah', 'no_hp',
     'alamat', 'rt', 'rw',
 ])]
@@ -74,7 +75,7 @@ class Anak extends Model
         return LogOptions::defaults()
             ->useLogName('anak')
             ->logOnly([
-                'nama', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'nik', 'no_kk', 'punya_buku_kia',
+                'nama', 'jenis_kelamin', 'kategori', 'tempat_lahir', 'tanggal_lahir', 'nik', 'no_kk', 'punya_buku_kia',
                 'nama_ibu', 'nik_ibu', 'nama_ayah', 'nik_ayah', 'no_hp',
                 'alamat', 'rt', 'rw',
             ])
@@ -89,10 +90,11 @@ class Anak extends Model
     {
         return [
             'jenis_kelamin' => JenisKelamin::class,
+            'kategori' => 'string',
             'tanggal_lahir' => 'date',
             'punya_buku_kia' => 'boolean',
             'rt' => 'integer',
-            'rw' => 'integer',
+            'rw' => 'string',
         ];
     }
 
