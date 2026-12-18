@@ -6,6 +6,7 @@ import {
     Scale,
     Search,
     SlidersHorizontal,
+    Trash2,
     User,
     Users,
 } from 'lucide-react';
@@ -33,7 +34,6 @@ type Props = {
     jumlah: number;
     adaAnak: boolean;
     anak: { data: RingkasanAnak[] };
-    daftarDusun: string[];
     daftarKelompokUmur: { nilai: string; label: string }[];
     /** Hanya untuk Ketua Kader; null bagi kader lain (FR-53). */
     jumlahTerhapus: number | null;
@@ -64,7 +64,6 @@ export default function DaftarDataAnak({
     jumlah,
     adaAnak,
     anak,
-    daftarDusun,
     daftarKelompokUmur,
     jumlahTerhapus,
 }: Props) {
@@ -97,8 +96,7 @@ export default function DaftarDataAnak({
     const adaPenyaring =
         penyaring.cari !== '' ||
         penyaring.jk !== null ||
-        penyaring.umur !== null ||
-        penyaring.dusun !== null;
+        penyaring.umur !== null;
 
     return (
         <>
@@ -127,15 +125,30 @@ export default function DaftarDataAnak({
                                 anak.
                             </p>
                         </div>
-                        {adaAnak && (
-                            <TombolUnduhCsv
-                                url={unduh.url({
-                                    query: parameter(penyaring),
-                                })}
-                                kosong={jumlah === 0}
-                                tampilan="header"
-                            />
-                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                            {jumlahTerhapus !== null && jumlahTerhapus > 0 && (
+                                <TombolTautan
+                                    href={terhapus()}
+                                    varian="sekunder"
+                                    className="h-10 min-h-10 border border-white/25 bg-white/15 px-3 text-kecil text-white no-underline backdrop-blur-sm active:bg-white/25"
+                                >
+                                    <Trash2
+                                        aria-hidden="true"
+                                        className="size-4"
+                                    />
+                                    Data terhapus ({jumlahTerhapus})
+                                </TombolTautan>
+                            )}
+                            {adaAnak && (
+                                <TombolUnduhCsv
+                                    url={unduh.url({
+                                        query: parameter(penyaring),
+                                    })}
+                                    kosong={jumlah === 0}
+                                    tampilan="header"
+                                />
+                            )}
+                        </div>
                     </div>
 
                     <div className="relative mt-4 flex flex-wrap items-center gap-2">
@@ -235,7 +248,7 @@ export default function DaftarDataAnak({
                             enterKeyHint="search"
                         />
 
-                        <div className="grid gap-3 tablet:grid-cols-3">
+                        <div className="grid gap-3 tablet:grid-cols-2">
                             <PilihPenyaring
                                 id="penyaring-jk"
                                 label="Jenis kelamin"
@@ -255,18 +268,6 @@ export default function DaftarDataAnak({
                                 onUbah={(umur) => saring({ umur })}
                                 opsi={daftarKelompokUmur}
                             />
-                            {daftarDusun.length > 1 && (
-                                <PilihPenyaring
-                                    id="penyaring-dusun"
-                                    label="Dusun"
-                                    nilai={penyaring.dusun}
-                                    onUbah={(dusun) => saring({ dusun })}
-                                    opsi={daftarDusun.map((dusun) => ({
-                                        nilai: dusun,
-                                        label: dusun,
-                                    }))}
-                                />
-                            )}
                         </div>
 
                         {adaPenyaring && (
@@ -279,7 +280,6 @@ export default function DaftarDataAnak({
                                         cari: '',
                                         jk: null,
                                         umur: null,
-                                        dusun: null,
                                     });
                                 }}
                             >
@@ -390,16 +390,6 @@ export default function DaftarDataAnak({
                         </InfiniteScroll>
                     )}
                 </section>
-
-                {jumlahTerhapus !== null && jumlahTerhapus > 0 && (
-                    <TombolTautan
-                        href={terhapus()}
-                        varian="tersier"
-                        className="self-start"
-                    >
-                        Data terhapus ({jumlahTerhapus})
-                    </TombolTautan>
-                )}
             </div>
         </>
     );
