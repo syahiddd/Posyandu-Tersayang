@@ -16,7 +16,7 @@ trait IsianIdentitasAnak
     public const KOLOM_IDENTITAS = [
         'nama', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'nik', 'no_kk',
         'punya_buku_kia', 'nama_ibu', 'nik_ibu', 'nama_ayah', 'nik_ayah', 'no_hp',
-        'alamat', 'rt', 'rw', 'dusun',
+        'alamat', 'rt', 'rw',
     ];
 
     /** Nomor HP boleh ditulis dengan spasi atau tanda hubung. */
@@ -53,7 +53,6 @@ trait IsianIdentitasAnak
             'alamat' => ['required', 'string', 'max:255'],
             'rt' => ['nullable', 'integer', 'min:0', 'max:999'],
             'rw' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'dusun' => ['required', 'string', 'max:100'],
         ];
     }
 
