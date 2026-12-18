@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Ekspor\BerkasCsv;
 use App\Models\Anak;
+use App\Rekap\IndikatorSdg3b1;
 use App\Rekap\RekapImunisasi;
 use App\Support\Tanggal;
 use App\Support\Umur;
@@ -39,6 +40,9 @@ class RekapImunisasiController extends Controller
         $penyaring = $this->penyaring($request);
         $rekap = $penyaring['galat'] === null ? $this->rekap($penyaring) : null;
         $baris = $rekap?->baris() ?? [];
+        $indikatorSdg = $penyaring['galat'] === null
+            ? (new IndikatorSdg3b1(CarbonImmutable::parse($penyaring['sampai'])))->hitung()
+            : [];
 
         return Inertia::render('rekap-imunisasi/index', [
             'penyaring' => collect($penyaring)->except('galat'),
@@ -48,6 +52,7 @@ class RekapImunisasiController extends Controller
             'daftarVaksin' => collect(RekapImunisasi::daftarKelompok())
                 ->map(fn (string $nama, string $kode) => ['nilai' => $kode, 'label' => $nama])
                 ->values(),
+            'indikatorSdg' => $indikatorSdg,
             'kolom' => collect($rekap?->kolom() ?? [])
                 ->map(fn (string $nama, string $kode) => ['kode' => $kode, 'nama' => $nama])
                 ->values(),

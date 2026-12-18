@@ -202,3 +202,68 @@ test('unduh CSV rekap kosong atau periode salah ditolak dengan pesan', function 
     $this->get(route('rekap-imunisasi.unduh', ['dari' => '2026-05-01', 'sampai' => '2026-04-01']))->assertStatus(422);
     $this->get(route('rekap-imunisasi.unduh'))->assertOk();
 });
+
+test('indikator SDGs 3.b.1* menghitung cakupan DPT3, Campak2, dan PCV2 per kelompok umur', function () {
+    // Sampai 11 Nov 2026. Kelompok 12–23 bulan: lahir 12 Nov 2024–11 Nov 2025.
+    $dpt = Anak::factory()->create(['nama' => 'Dpt', 'tanggal_lahir' => '2025-01-10']);
+    $pcv = Anak::factory()->create(['nama' => 'Pcv', 'tanggal_lahir' => '2025-02-10']);
+    Anak::factory()->create(['nama' => 'Bayi Lain', 'tanggal_lahir' => '2025-03-10']);
+    // Kelompok 24–36 bulan: lahir 12 Nov 2023–11 Nov 2024.
+    $campak = Anak::factory()->create(['nama' => 'Campak', 'tanggal_lahir' => '2024-05-10']);
+    // Di luar kelompok umur.
+    Anak::factory()->create(['nama' => 'Lebih Tua', 'tanggal_lahir' => '2023-10-01']);
+    Anak::factory()->create(['nama' => 'Bayi Kecil', 'tanggal_lahir' => '2025-11-12']);
+    // Busui tidak dihitung sebagai sasaran balita.
+    $busui = Anak::factory()->create([
+        'nama' => 'Busui',
+        'kategori' => 'busui',
+        'tanggal_lahir' => '2025-01-10',
+    ]);
+
+    imunisasi($dpt, 'DPT-HB-Hib 3', '2026-05-10');
+    imunisasi($dpt, 'DPT-HB-Hib 3', '2026-06-10');
+    imunisasi($dpt, 'PCV 2', '2026-12-01');
+    imunisasi($pcv, 'PCV 2', '2026-07-10');
+    imunisasi($campak, 'MR 2', '2026-08-10');
+    imunisasi($busui, 'DPT-HB-Hib 3', '2026-05-10');
+
+    rekap()->assertInertia(fn ($page) => $page
+        ->has('indikatorSdg', 4)
+        ->where('indikatorSdg.0', [
+            'kunci' => 'dpt3',
+            'nama' => 'Cakupan DPT3',
+            'definisi' => 'Persentase bayi usia 12–23 bulan yang menerima 3 dosis vaksin DPT.',
+            'kelompokUmur' => '12–23 bulan',
+            'dosis' => 'DPT-HB-Hib 3',
+            'pembilang' => 1,
+            'penyebut' => 3,
+            'cakupan' => '33,3',
+            'tersedia' => true,
+            'keterangan' => null,
+        ])
+        ->where('indikatorSdg.1.pembilang', 1)
+        ->where('indikatorSdg.1.penyebut', 1)
+        ->where('indikatorSdg.1.cakupan', '100,0')
+        ->where('indikatorSdg.2.pembilang', 1)
+        ->where('indikatorSdg.2.penyebut', 3)
+        ->where('indikatorSdg.2.cakupan', '33,3')
+        ->where('indikatorSdg.3.kunci', 'hpv')
+        ->where('indikatorSdg.3.tersedia', false)
+        ->where('indikatorSdg.3.cakupan', null));
+});
+
+test('cakupan SDGs 3.b.1* memakai tanggal akhir periode dan mengabaikan dosis setelahnya', function () {
+    Carbon::setTestNow(CarbonImmutable::parse('2026-12-11 09:00'));
+
+    $anak = Anak::factory()->create(['tanggal_lahir' => '2025-01-10']);
+    imunisasi($anak, 'DPT-HB-Hib 3', '2026-12-01');
+
+    rekap(['sampai' => '2026-11-11'])->assertInertia(fn ($page) => $page
+        ->where('indikatorSdg.0.pembilang', 0)
+        ->where('indikatorSdg.0.penyebut', 1)
+        ->where('indikatorSdg.0.cakupan', '0,0'));
+
+    rekap()->assertInertia(fn ($page) => $page
+        ->where('indikatorSdg.0.pembilang', 1)
+        ->where('indikatorSdg.0.cakupan', '100,0'));
+});

@@ -8,6 +8,7 @@ import {
     RotateCcw,
     Syringe,
     Table2,
+    Target,
     Users,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -39,6 +40,20 @@ type Penyaring = {
 
 type Sel = { tanggal: string; dariBukuKia: boolean } | null;
 
+/** Satu indikator SDGs 3.b.1*: cakupan vaksin program nasional. */
+type IndikatorSdg = {
+    kunci: string;
+    nama: string;
+    definisi: string;
+    kelompokUmur: string;
+    dosis: string | null;
+    pembilang: number;
+    penyebut: number;
+    cakupan: string | null;
+    tersedia: boolean;
+    keterangan: string | null;
+};
+
 type Props = {
     penyaring: Penyaring;
     galatPeriode: string | null;
@@ -55,6 +70,8 @@ type Props = {
     }[];
     jumlahPerDosis: number[];
     cakupan: { kode: string; nama: string; jumlah: number }[];
+    /** Indikator SDGs 3.b.1*: DPT3, Campak2, PCV2, dan HPV. */
+    indikatorSdg: IndikatorSdg[];
     /** Jadwal acuan tabel Pelayanan Imunisasi: kolom umur dan baris vaksin. */
     jadwal: { kolom: KolomJadwal[]; baris: BarisJadwal[] };
 };
@@ -164,6 +181,7 @@ export default function RekapImunisasi({
     baris,
     jumlahPerDosis,
     cakupan,
+    indikatorSdg,
     jadwal,
 }: Props) {
     const [dari, setDari] = useState(penyaring.dari);
@@ -349,6 +367,37 @@ export default function RekapImunisasi({
                             </section>
 
                             <Seksi
+                                judul="Indikator SDGs 3.b.1*"
+                                ikon={Target}
+                                isiClassName="py-0"
+                                aksi={
+                                    <span className="hidden shrink-0 rounded-pill border border-brand-200 bg-brand-50 px-2 py-0.5 text-keterangan font-bold whitespace-nowrap text-brand-700 tablet:inline-flex">
+                                        Vaksin program nasional
+                                    </span>
+                                }
+                            >
+                                <div className="flex flex-col gap-3 py-3">
+                                    <p className="text-kecil text-ink-700">
+                                        Proporsi target populasi yang telah
+                                        memperoleh vaksin program nasional.
+                                        Setiap vaksin dilaporkan terpisah;
+                                        penyebut adalah anak pada kelompok umur
+                                        tertentu di akhir periode.
+                                    </p>
+                                    <TabelIndikatorSdg
+                                        indikator={indikatorSdg}
+                                    />
+                                    <p className="text-keterangan text-ink-600">
+                                        Cakupan = jumlah anak kelompok umur yang
+                                        pernah menerima dosis ÷ jumlah anak
+                                        kelompok umur × 100%. Data dihitung
+                                        sampai tanggal akhir periode; riwayat
+                                        Buku KIA ikut dihitung.
+                                    </p>
+                                </div>
+                            </Seksi>
+
+                            <Seksi
                                 judul="Jadwal imunisasi menurut umur"
                                 ikon={CalendarRange}
                                 isiClassName="py-0"
@@ -411,6 +460,96 @@ export default function RekapImunisasi({
 const SEL_KEPALA =
     'border-b-2 border-brand-200 bg-brand-50 px-2.5 py-2 text-left align-bottom text-keterangan font-bold text-brand-900 desktop:sticky desktop:top-0';
 const SEL_NAMA = 'sticky left-0 border-r border-brand-100 bg-white';
+
+/**
+ * Tabel indikator SDGs 3.b.1*: satu baris per vaksin dengan pembilang,
+ * penyebut, dan cakupan. Indikator yang belum tersedia ditandai agar tidak
+ * terbaca sebagai 0%.
+ */
+function TabelIndikatorSdg({ indikator }: { indikator: IndikatorSdg[] }) {
+    return (
+        <div className="overflow-x-auto rounded-md border border-brand-100">
+            <table className="w-full min-w-[620px] border-separate border-spacing-0 text-left">
+                <caption className="sr-only">
+                    Cakupan vaksin program nasional (SDGs 3.b.1*)
+                </caption>
+                <thead>
+                    <tr className="bg-brand-50 text-label-seksi tracking-[0.06em] text-ink-600 uppercase">
+                        <th scope="col" className="px-3 py-2 font-bold">
+                            Indikator
+                        </th>
+                        <th scope="col" className="px-3 py-2 font-bold">
+                            Kelompok umur
+                        </th>
+                        <th
+                            scope="col"
+                            className="px-3 py-2 text-right font-bold"
+                        >
+                            Vaksinasi
+                        </th>
+                        <th
+                            scope="col"
+                            className="px-3 py-2 text-right font-bold"
+                        >
+                            Sasaran
+                        </th>
+                        <th
+                            scope="col"
+                            className="px-3 py-2 text-right font-bold"
+                        >
+                            Cakupan
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {indikator.map((satu) => (
+                        <tr key={satu.kunci}>
+                            <th
+                                scope="row"
+                                className="border-t border-brand-100 px-3 py-2 align-top text-kecil font-bold text-ink-900"
+                            >
+                                {satu.nama}
+                                <span className="block text-keterangan font-normal text-ink-600">
+                                    {satu.definisi}
+                                </span>
+                            </th>
+                            <td className="border-t border-brand-100 px-3 py-2 align-top text-kecil text-ink-900">
+                                {satu.kelompokUmur}
+                                {satu.dosis !== null && (
+                                    <span className="block text-keterangan text-ink-600">
+                                        Dosis: {satu.dosis}
+                                    </span>
+                                )}
+                            </td>
+                            {satu.tersedia ? (
+                                <>
+                                    <td className="border-t border-brand-100 px-3 py-2 text-right align-top text-kecil text-ink-900 tabular-nums">
+                                        {satu.pembilang}
+                                    </td>
+                                    <td className="border-t border-brand-100 px-3 py-2 text-right align-top text-kecil text-ink-900 tabular-nums">
+                                        {satu.penyebut}
+                                    </td>
+                                    <td className="border-t border-brand-100 px-3 py-2 text-right align-top text-kecil font-bold text-brand-900 tabular-nums">
+                                        {satu.cakupan === null
+                                            ? '—'
+                                            : `${satu.cakupan}%`}
+                                    </td>
+                                </>
+                            ) : (
+                                <td
+                                    colSpan={3}
+                                    className="border-t border-brand-100 px-3 py-2 align-top text-keterangan text-ink-600"
+                                >
+                                    {satu.keterangan}
+                                </td>
+                            )}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
 
 /**
  * Tabel anak × vaksin (DESIGN bab 9): gulir horizontal di dalam kartu,
