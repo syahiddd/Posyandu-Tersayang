@@ -5,7 +5,6 @@ import {
     CalendarDays,
     CalendarRange,
     Filter,
-    MapPin,
     RotateCcw,
     Syringe,
     Table2,
@@ -36,7 +35,6 @@ type Penyaring = {
     dari: string;
     sampai: string;
     vaksin: string | null;
-    dusun: string | null;
 };
 
 type Sel = { tanggal: string; dariBukuKia: boolean } | null;
@@ -46,7 +44,6 @@ type Props = {
     galatPeriode: string | null;
     hariIni: string;
     adaAnak: boolean;
-    daftarDusun: string[];
     daftarVaksin: { nilai: string; label: string }[];
     kolom: { kode: string; nama: string }[];
     baris: {
@@ -54,7 +51,6 @@ type Props = {
         nama: string;
         jenisKelamin: JenisKelamin;
         umurBulan: number;
-        dusun: string;
         sel: Sel[];
     }[];
     jumlahPerDosis: number[];
@@ -153,7 +149,7 @@ function CakupanKartu({
 
 /**
  * S18 Rekapitulasi Imunisasi (FR-55, FR-56; DESIGN 6.5 dan bab 9):
- * penyaring periode, jenis vaksin, dusun; petak cakupan per vaksin; tabel
+ * penyaring periode dan jenis vaksin; petak cakupan per vaksin; tabel
  * anak × vaksin yang digulir horizontal di dalam kartunya dengan kolom
  * nama tetap. Riwayat dari Buku KIA diberi label teks (FR-66). Unduh CSV
  * mengikuti penyaring aktif (FR-58).
@@ -163,7 +159,6 @@ export default function RekapImunisasi({
     galatPeriode,
     hariIni,
     adaAnak,
-    daftarDusun,
     daftarVaksin,
     kolom,
     baris,
@@ -182,7 +177,7 @@ export default function RekapImunisasi({
         );
     }
 
-    const adaPenyaring = penyaring.vaksin !== null || penyaring.dusun !== null;
+    const adaPenyaring = penyaring.vaksin !== null;
 
     return (
         <>
@@ -278,10 +273,9 @@ export default function RekapImunisasi({
                             />
                         </div>
 
-                        {/* Dua pilihan ini panjang (sembilan vaksin dan
-                            beberapa dusun), jadi memakai pilihan tarik-turun
-                            seperti Data Anak agar tidak menumpuk menjadi
-                            banyak baris chip di layar ponsel. */}
+                        {/* Pilihan vaksin panjang (sembilan vaksin), jadi
+                            memakai pilihan tarik-turun seperti Data Anak agar
+                            tidak menumpuk menjadi banyak baris chip. */}
                         <div className="grid grid-cols-1 gap-3 tablet:grid-cols-2">
                             <Bidang id="penyaring-vaksin" label="Jenis vaksin">
                                 <PilihanTarik
@@ -293,31 +287,13 @@ export default function RekapImunisasi({
                                     opsi={daftarVaksin}
                                 />
                             </Bidang>
-
-                            {daftarDusun.length > 1 && (
-                                <Bidang id="penyaring-dusun" label="Dusun">
-                                    <PilihanTarik
-                                        id="penyaring-dusun"
-                                        label="Dusun"
-                                        nilai={penyaring.dusun}
-                                        labelKosong="Semua dusun"
-                                        onUbah={(dusun) => saring({ dusun })}
-                                        opsi={daftarDusun.map((dusun) => ({
-                                            nilai: dusun,
-                                            label: dusun,
-                                        }))}
-                                    />
-                                </Bidang>
-                            )}
                         </div>
 
                         {adaPenyaring && (
                             <Tombol
                                 varian="tersier"
                                 className="self-start"
-                                onClick={() =>
-                                    saring({ vaksin: null, dusun: null })
-                                }
+                                onClick={() => saring({ vaksin: null })}
                             >
                                 <RotateCcw
                                     aria-hidden="true"
@@ -407,13 +383,6 @@ export default function RekapImunisasi({
                                         <span className="rounded-pill border border-brand-200 bg-brand-50 px-2 py-0.5 text-keterangan font-bold whitespace-nowrap text-brand-700 tabular-nums">
                                             {baris.length} balita
                                         </span>
-                                        <span className="hidden items-center gap-1 rounded-pill border border-brand-200 bg-white px-2 py-0.5 text-keterangan font-bold whitespace-nowrap text-brand-700 tablet:inline-flex">
-                                            <MapPin
-                                                aria-hidden="true"
-                                                className="size-3"
-                                            />
-                                            {penyaring.dusun ?? 'Semua dusun'}
-                                        </span>
                                     </div>
                                 }
                             >
@@ -498,7 +467,7 @@ function TabelRekap({
                                 >
                                     {anak.nama}
                                     <span className="text-keterangan font-normal text-ink-600">
-                                        {anak.umurBulan} bln · {anak.dusun}
+                                        {anak.umurBulan} bln
                                     </span>
                                 </Link>
                             </th>
