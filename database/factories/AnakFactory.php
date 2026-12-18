@@ -38,7 +38,6 @@ class AnakFactory extends Factory
             'alamat' => fake()->streetAddress(),
             'rt' => fake()->numberBetween(1, 15),
             'rw' => fake()->numberBetween(1, 8),
-            'dusun' => 'Dusun '.fake()->randomElement(['Melati', 'Mawar', 'Kenanga', 'Anggrek']),
         ];
     }
 
