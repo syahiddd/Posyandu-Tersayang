@@ -11,14 +11,13 @@ import { detail, perbarui } from '@/routes/data-anak';
 type Props = {
     anak: DataIdentitasAnak & { id: number };
     hariIni: string;
-    daftarDusun: string[];
 };
 
 /**
  * S16 Ubah Data Anak (FR-52, DESIGN 6.5): memperbaiki identitas, orang tua,
  * dan alamat. Setiap perubahan dicatat di log aktivitas (NFR-06).
  */
-export default function UbahDataAnak({ anak, hariIni, daftarDusun }: Props) {
+export default function UbahDataAnak({ anak, hariIni }: Props) {
     const { id, ...awal } = anak;
     const form = useForm<DataIdentitasAnak>(awal);
     const { data, setData, errors } = form;
@@ -62,7 +61,6 @@ export default function UbahDataAnak({ anak, hariIni, daftarDusun }: Props) {
                         ubah={(nama, nilai) => setData(nama, nilai)}
                         galat={errors}
                         hariIni={hariIni}
-                        daftarDusun={daftarDusun}
                     />
 
                     <KakiTombol denganNavigasi={false}>
