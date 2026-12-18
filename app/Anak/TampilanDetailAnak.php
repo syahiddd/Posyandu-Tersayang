@@ -44,7 +44,6 @@ final class TampilanDetailAnak
             'alamat' => $anak->alamat,
             'rt' => $anak->rt,
             'rw' => $anak->rw,
-            'dusun' => $anak->dusun,
         ];
     }
 
@@ -155,7 +154,6 @@ final class TampilanDetailAnak
             'alamat' => $anak->alamat,
             'rt' => $anak->rt === null ? '' : (string) $anak->rt,
             'rw' => $anak->rw === null ? '' : (string) $anak->rw,
-            'dusun' => $anak->dusun,
         ];
     }
 
