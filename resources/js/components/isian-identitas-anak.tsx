@@ -1,4 +1,4 @@
-import { Baby, Home, MapPin, Users } from 'lucide-react';
+import { Baby, Home, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { IsianAngka } from '@/components/dasar/isian-angka';
@@ -25,7 +25,6 @@ export type DataIdentitasAnak = {
     alamat: string;
     rt: string;
     rw: string;
-    dusun: string;
 };
 
 export const IDENTITAS_KOSONG: DataIdentitasAnak = {
@@ -44,7 +43,6 @@ export const IDENTITAS_KOSONG: DataIdentitasAnak = {
     alamat: '',
     rt: '',
     rw: '',
-    dusun: '',
 };
 
 /**
@@ -100,13 +98,11 @@ export function IsianIdentitasAnak({
     ubah,
     galat,
     hariIni,
-    daftarDusun,
 }: {
     data: DataIdentitasAnak;
     ubah: (nama: keyof DataIdentitasAnak, nilai: string) => void;
     galat: Partial<Record<keyof DataIdentitasAnak, string>>;
     hariIni: string;
-    daftarDusun: string[];
 }) {
     const teks = (nama: keyof DataIdentitasAnak) => ({
         id: `isian-${nama}`,
@@ -251,7 +247,7 @@ export function IsianIdentitasAnak({
 
             <KartuIsian
                 judul="Alamat"
-                keterangan="Alamat rumah dan dusun tempat posyandu melayani."
+                keterangan="Alamat rumah tempat tinggal anak."
                 ikon={Home}
             >
                 <AreaTeks
@@ -276,28 +272,6 @@ export function IsianIdentitasAnak({
                         {...angka('rw')}
                     />
                 </div>
-
-                <IsianTeks
-                    label="Dusun"
-                    wajib
-                    list="daftar-dusun"
-                    autoComplete="off"
-                    {...teks('dusun')}
-                />
-                <datalist id="daftar-dusun">
-                    {daftarDusun.map((dusun) => (
-                        <option key={dusun} value={dusun} />
-                    ))}
-                </datalist>
-
-                <p className="flex items-start gap-2 rounded-md bg-brand-50 px-2.5 py-2 text-keterangan leading-relaxed text-ink-700">
-                    <MapPin
-                        aria-hidden="true"
-                        className="mt-0.5 size-3.5 shrink-0 text-brand-600"
-                    />
-                    Dusun dipakai untuk penyaring Data Anak dan Rekap Imunisasi,
-                    jadi tulis nama dusun yang sama setiap kali.
-                </p>
             </KartuIsian>
         </>
     );
