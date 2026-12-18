@@ -32,7 +32,6 @@ function data_anak(array $ganti = []): array
         'alamat' => 'Jl. Melati No. 5',
         'rt' => '3',
         'rw' => '1',
-        'dusun' => 'Dusun Melati',
         ...$ganti,
     ];
 }
@@ -132,7 +131,6 @@ test('isian wajib dan aturan PRD 7.2 divalidasi', function (array $ganti, string
     'HP terlalu panjang' => [['no_hp' => '08123456789012'], 'no_hp'],
     'RT bukan angka' => [['rt' => 'tiga'], 'rt'],
     'alamat kosong' => [['alamat' => ''], 'alamat'],
-    'dusun kosong' => [['dusun' => ''], 'dusun'],
     'punya Buku KIA belum dipilih' => [['punya_buku_kia' => ''], 'punya_buku_kia'],
     'BB di atas 35' => [['ukur_tanggal' => today()->toDateString(), 'ukur_bb' => '35,1'], 'ukur_bb'],
     'PB di bawah 40' => [['ukur_tanggal' => today()->toDateString(), 'ukur_pb_tb' => '39,9'], 'ukur_pb_tb'],
