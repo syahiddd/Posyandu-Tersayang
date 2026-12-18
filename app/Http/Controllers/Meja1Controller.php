@@ -50,7 +50,6 @@ class Meja1Controller extends Controller
     {
         return Inertia::render('meja1/tambah-anak', [
             'hariIni' => today()->toDateString(),
-            'daftarDusun' => Anak::query()->distinct()->orderBy('dusun')->pluck('dusun'),
             'anakSamaNik' => $request->session()->get('anakSamaNik'),
             'kemiripan' => $request->session()->get('kemiripan', []),
         ]);
