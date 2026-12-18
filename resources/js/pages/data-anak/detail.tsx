@@ -478,7 +478,6 @@ export default function DetailDataAnak({
                             <Seksi judul="Alamat" ikon={MapPin}>
                                 <dl className="grid tablet:grid-cols-2 tablet:gap-x-6">
                                     <Baris label="Alamat" nilai={alamat} />
-                                    <Baris label="Dusun" nilai={anak.dusun} />
                                 </dl>
                             </Seksi>
 
