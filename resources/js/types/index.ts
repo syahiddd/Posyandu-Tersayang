@@ -136,7 +136,6 @@ export type PenyaringDataAnak = {
     cari: string;
     jk: JenisKelamin | null;
     umur: string | null;
-    dusun: string | null;
 };
 
 /** Identitas lengkap anak di Detail Anak; NIK lengkap hanya di sini (NFR-05). */
@@ -160,7 +159,6 @@ export type DetailAnak = {
     alamat: string;
     rt: number | null;
     rw: number | null;
-    dusun: string;
 };
 
 /** Satu pengukuran di riwayat anak (FR-51); nilai desimal bertitik dari server. */
