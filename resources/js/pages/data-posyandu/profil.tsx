@@ -11,10 +11,12 @@ import {
     MapPin,
     Pencil,
     Phone,
+    Ruler,
     Scale,
     Sparkles,
     Stethoscope,
     Syringe,
+    TriangleAlert,
     UserRound,
     Users,
 } from 'lucide-react';
@@ -54,9 +56,45 @@ type RekapBulanan = {
     obatCacing: number;
 };
 
+/** Satu kelompok disagregasi indikasi stunting (jenis kelamin, umur, dusun). */
+type KelompokStunting = {
+    kunci: string;
+    label: string;
+    totalBalita: number;
+    diukur: number;
+    belumDiukur: number;
+    pendek: number;
+    sangatPendek: number;
+    stunting: number;
+    normal: number;
+    persenStunting: string | null;
+    persenSangatPendek: string | null;
+};
+
+/** Ringkasan indikasi stunting (indikator SDGs 2.2.1, TB/U WHO 2005). */
+type IndikasiStunting = {
+    totalBalita: number;
+    diukur: number;
+    belumDiukur: number;
+    pendek: number;
+    sangatPendek: number;
+    stunting: number;
+    normal: number;
+    persenStunting: string | null;
+    persenSangatPendek: string | null;
+    persenPendek: string | null;
+    persenCakupan: string | null;
+    persenStuntingTotal: string | null;
+    persenSangatPendekTotal: string | null;
+    jenisKelamin: KelompokStunting[];
+    kelompokUmur: KelompokStunting[];
+    dusun: KelompokStunting[];
+};
+
 type Props = {
     profil: ProfilPosyandu;
     rekap: RekapBulanan;
+    indikasiStunting: IndikasiStunting;
     bolehUbah: boolean;
     kader: {
         id: number;
@@ -171,9 +209,136 @@ function persen(nilai: string | null): string {
  * (FR-60). Profil diubah oleh Ketua Kader. Unduh CSV berisi rekap setiap
  * bulan pada tahun yang ditampilkan (FR-63).
  */
+function KartuPrevalensi({
+    label,
+    nilai,
+    jumlah,
+    keterangan,
+    tingkat,
+    ikon: Ikon,
+}: {
+    label: string;
+    nilai: string;
+    jumlah: string;
+    keterangan: string;
+    tingkat: 'bahaya' | 'waspada' | 'normal' | 'netral';
+    ikon: LucideIcon;
+}) {
+    return (
+        <div
+            className={clsx(
+                'flex min-w-0 flex-col gap-1.5 rounded-md border px-3 py-2.5 shadow-1',
+                tingkat === 'bahaya' &&
+                    'border-status-bahaya-teks/30 bg-status-bahaya-latar text-status-bahaya-teks',
+                tingkat === 'waspada' &&
+                    'border-status-waspada-teks/30 bg-status-waspada-latar text-status-waspada-teks',
+                tingkat === 'normal' &&
+                    'border-status-normal-teks/30 bg-status-normal-latar text-status-normal-teks',
+                tingkat === 'netral' &&
+                    'border-brand-200 bg-gradient-to-br from-brand-50 via-white to-brand-100 text-brand-900',
+            )}
+        >
+            <p className="flex items-center gap-1.5 text-label-seksi tracking-[0.06em] uppercase">
+                <Ikon aria-hidden="true" className="size-3.5 shrink-0" />
+                <span className="line-clamp-2 leading-tight">{label}</span>
+            </p>
+            <p className="text-angka leading-none tabular-nums">{nilai}</p>
+            <p className="text-keterangan font-bold">{jumlah}</p>
+            <p className="text-keterangan opacity-90">{keterangan}</p>
+        </div>
+    );
+}
+
+function TabelDisagregasi({
+    judul,
+    baris,
+}: {
+    judul: string;
+    baris: KelompokStunting[];
+}) {
+    return (
+        <div className="overflow-x-auto">
+            <table className="w-full min-w-[520px] border-separate border-spacing-0 text-left">
+                <caption className="sr-only">{judul}</caption>
+                <thead>
+                    <tr className="text-label-seksi tracking-[0.06em] text-ink-500 uppercase">
+                        <th
+                            scope="col"
+                            className="border-b border-brand-100 px-2 py-1.5"
+                        >
+                            {judul}
+                        </th>
+                        <th
+                            scope="col"
+                            className="border-b border-brand-100 px-2 py-1.5 text-right"
+                        >
+                            Balita
+                        </th>
+                        <th
+                            scope="col"
+                            className="border-b border-brand-100 px-2 py-1.5 text-right"
+                        >
+                            Diukur
+                        </th>
+                        <th
+                            scope="col"
+                            className="border-b border-brand-100 px-2 py-1.5 text-right"
+                        >
+                            Pendek
+                        </th>
+                        <th
+                            scope="col"
+                            className="border-b border-brand-100 px-2 py-1.5 text-right"
+                        >
+                            Sangat pendek
+                        </th>
+                        <th
+                            scope="col"
+                            className="border-b border-brand-100 px-2 py-1.5 text-right"
+                        >
+                            Stunting
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {baris.map((satu) => (
+                        <tr key={satu.kunci}>
+                            <th
+                                scope="row"
+                                className="border-b border-brand-100 px-2 py-1.5 text-kecil font-bold text-ink-900"
+                            >
+                                {satu.label}
+                            </th>
+                            <td className="border-b border-brand-100 px-2 py-1.5 text-right text-kecil text-ink-900 tabular-nums">
+                                {satu.totalBalita}
+                            </td>
+                            <td className="border-b border-brand-100 px-2 py-1.5 text-right text-kecil text-ink-900 tabular-nums">
+                                {satu.diukur}
+                            </td>
+                            <td className="border-b border-brand-100 px-2 py-1.5 text-right text-kecil text-ink-900 tabular-nums">
+                                {satu.pendek}
+                            </td>
+                            <td className="border-b border-brand-100 px-2 py-1.5 text-right text-kecil text-ink-900 tabular-nums">
+                                {satu.sangatPendek}
+                            </td>
+                            <td className="border-b border-brand-100 px-2 py-1.5 text-right text-kecil font-bold text-ink-900 tabular-nums">
+                                {satu.stunting}
+                                <span className="ml-1 text-keterangan font-normal text-ink-600">
+                                    ({persen(satu.persenStunting)})
+                                </span>
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
 export default function DataPosyandu({
     profil,
     rekap,
+    indikasiStunting,
     bolehUbah,
     kader,
 }: Props) {
@@ -413,13 +578,134 @@ export default function DataPosyandu({
                         </div>
                     </Seksi>
 
-                    <Seksi judul="Status gizi & risiko stunting" ikon={Scale}>
-                        <div className="py-2.5">
-                            <Banner varian="info" judul="Belum tersedia">
-                                Jumlah anak per status gizi dan risiko stunting
-                                belum dihitung di versi ini. Status gizi tiap
-                                anak tampil di Meja 5 dan di Detail Anak.
+                    <Seksi
+                        judul="Indikasi stunting · SDGs 2.2.1"
+                        ikon={Ruler}
+                        aksi={
+                            <span className="rounded-pill border border-brand-200 bg-brand-50 px-2 py-0.5 text-keterangan font-bold text-brand-700">
+                                TB/U · WHO 2005
+                            </span>
+                        }
+                    >
+                        <div className="flex flex-col gap-3 py-2.5">
+                            <p className="text-kecil text-ink-700">
+                                Prevalensi balita pendek dan sangat pendek
+                                berdasarkan indeks tinggi badan menurut umur
+                                (TB/U) dengan standar WHO 2005. Klasifikasi:
+                                sangat pendek bila z-score &lt; −3,0; pendek
+                                bila z-score −3,0 sampai &lt; −2,0. Stunting
+                                adalah gabungan keduanya (z-score &lt; −2,0).
+                            </p>
+
+                            <div className="grid grid-cols-2 gap-2 tablet:grid-cols-4">
+                                <KartuPrevalensi
+                                    label="Prevalensi stunting"
+                                    nilai={persen(
+                                        indikasiStunting.persenStunting,
+                                    )}
+                                    jumlah={`${indikasiStunting.stunting} dari ${indikasiStunting.diukur} balita diukur`}
+                                    keterangan="Pendek + sangat pendek."
+                                    tingkat={
+                                        indikasiStunting.persenStunting === null
+                                            ? 'netral'
+                                            : Number(
+                                                    indikasiStunting.persenStunting.replace(
+                                                        ',',
+                                                        '.',
+                                                    ),
+                                                ) >= 20
+                                              ? 'bahaya'
+                                              : Number(
+                                                      indikasiStunting.persenStunting.replace(
+                                                          ',',
+                                                          '.',
+                                                      ),
+                                                  ) > 0
+                                                ? 'waspada'
+                                                : 'normal'
+                                    }
+                                    ikon={TriangleAlert}
+                                />
+                                <KartuPrevalensi
+                                    label="Sangat pendek"
+                                    nilai={persen(
+                                        indikasiStunting.persenSangatPendek,
+                                    )}
+                                    jumlah={`${indikasiStunting.sangatPendek} balita`}
+                                    keterangan="TB/U z-score < −3,0."
+                                    tingkat="bahaya"
+                                    ikon={Ruler}
+                                />
+                                <KartuPrevalensi
+                                    label="Pendek"
+                                    nilai={persen(
+                                        indikasiStunting.persenPendek,
+                                    )}
+                                    jumlah={`${indikasiStunting.pendek} balita`}
+                                    keterangan="TB/U z-score −3,0 s/d < −2,0."
+                                    tingkat="waspada"
+                                    ikon={Scale}
+                                />
+                                <KartuPrevalensi
+                                    label="Cakupan ukur TB/U"
+                                    nilai={persen(
+                                        indikasiStunting.persenCakupan,
+                                    )}
+                                    jumlah={`${indikasiStunting.diukur} dari ${indikasiStunting.totalBalita} balita sasaran`}
+                                    keterangan={`${indikasiStunting.belumDiukur} balita belum diukur.`}
+                                    tingkat="netral"
+                                    ikon={Users}
+                                />
+                            </div>
+
+                            <Banner varian="info" judul="Cara membaca">
+                                <p>
+                                    Prevalensi dihitung dari balita sasaran 0–59
+                                    bulan yang sudah memiliki ukuran TB/U sampai
+                                    akhir bulan, memakai pengukuran terakhir.
+                                    Balita yang belum diukur tidak dianggap
+                                    normal dan ditampilkan pada cakupan ukur.
+                                </p>
+                                <p className="mt-1">
+                                    Bila memakai seluruh balita sasaran sebagai
+                                    pembagi (rumus SDGs 2.2.1, JAB(5) pada waktu
+                                    yang sama): stunting{' '}
+                                    <strong>
+                                        {persen(
+                                            indikasiStunting.persenStuntingTotal,
+                                        )}
+                                    </strong>{' '}
+                                    dan sangat pendek{' '}
+                                    <strong>
+                                        {persen(
+                                            indikasiStunting.persenSangatPendekTotal,
+                                        )}
+                                    </strong>
+                                    .
+                                </p>
                             </Banner>
+
+                            <TabelDisagregasi
+                                judul="Jenis kelamin"
+                                baris={indikasiStunting.jenisKelamin}
+                            />
+                            <TabelDisagregasi
+                                judul="Kelompok umur"
+                                baris={indikasiStunting.kelompokUmur}
+                            />
+                            {indikasiStunting.dusun.length > 0 && (
+                                <TabelDisagregasi
+                                    judul="Wilayah (RW)"
+                                    baris={indikasiStunting.dusun}
+                                />
+                            )}
+
+                            <p className="text-keterangan text-ink-600">
+                                Aplikasi hanya melakukan skrining. Hasil ini
+                                bukan diagnosis; balita pendek atau sangat
+                                pendek perlu dirujuk ke puskesmas untuk
+                                konfirmasi tenaga kesehatan.
+                            </p>
                         </div>
                     </Seksi>
                 </section>
