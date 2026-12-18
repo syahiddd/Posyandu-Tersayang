@@ -8,7 +8,6 @@ import {
     ChevronRight,
     KeyRound,
     LogOut,
-    Ruler,
     Settings,
     ShieldCheck,
     Syringe,
@@ -19,7 +18,6 @@ import type { ReactNode } from 'react';
 import {
     dataPosyandu,
     gantiSandi,
-    indikasiStunting,
     logout,
     panduanKia,
     pengaturanAkun,
@@ -129,6 +127,7 @@ function Seksi({
 /**
  * S20 Lainnya (DESIGN Tabel 11): Rekap Imunisasi, Data Posyandu, Pengaturan
  * Akun (Ketua Kader), Ganti Meja, Ganti kata sandi, Keluar (FR-05).
+ * Indikasi Stunting punya menu sendiri di navigasi utama.
  */
 export default function Lainnya() {
     const { auth, bolehKelolaAkun, mejaAktif } = usePage().props;
@@ -182,12 +181,6 @@ export default function Lainnya() {
                         keterangan="Cakupan imunisasi seluruh anak"
                         href={rekapImunisasi()}
                         ikon={Syringe}
-                    />
-                    <BarisMenu
-                        label="Indikasi Stunting"
-                        keterangan="Prevalensi balita pendek dan sangat pendek (SDGs 2.2.1)"
-                        href={indikasiStunting()}
-                        ikon={Ruler}
                     />
                     <BarisMenu
                         label="Data Posyandu"

@@ -7,6 +7,7 @@ import {
     House,
     LayoutGrid,
     LogOut,
+    Ruler,
     Syringe,
     UserCog,
     Users,
@@ -24,6 +25,7 @@ import {
     dataAnak,
     dataPosyandu,
     gantiSandi,
+    indikasiStunting,
     lainnya,
     logout,
     meja,
@@ -85,6 +87,13 @@ export default function TataLetakAplikasi({
             aktif: diBawah(dataAnak().url),
         },
         {
+            label: 'Indikasi Stunting',
+            labelPendek: 'Stunting',
+            href: indikasiStunting().url,
+            ikon: Ruler,
+            aktif: diBawah(indikasiStunting().url),
+        },
+        {
             label: 'Lainnya',
             href: lainnya().url,
             ikon: LayoutGrid,
@@ -118,6 +127,12 @@ export default function TataLetakAplikasi({
             href: rekapImunisasi().url,
             ikon: Syringe,
             aktif: aktif(rekapImunisasi().url),
+        },
+        {
+            label: 'Indikasi Stunting',
+            href: indikasiStunting().url,
+            ikon: Ruler,
+            aktif: diBawah(indikasiStunting().url),
         },
         {
             label: 'Data Posyandu',

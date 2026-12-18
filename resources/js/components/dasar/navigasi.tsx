@@ -15,6 +15,8 @@ import type { ReactNode } from 'react';
  */
 export type ItemNavigasi = {
     label: string;
+    /** Label pendek untuk navigasi bawah ponsel bila label penuh terlalu panjang. */
+    labelPendek?: string;
     href: string;
     ikon: LucideIcon;
     aktif: boolean;
@@ -26,14 +28,19 @@ export function NavigasiBawah({ item }: { item: ItemNavigasi[] }) {
             aria-label="Menu utama"
             className="fixed inset-x-0 bottom-0 z-40 h-19 border-t border-ink-200 bg-white tablet:hidden"
         >
-            <ul className="grid h-full grid-cols-4">
-                {item.map(({ label, href, ikon: Ikon, aktif }) => (
+            <ul
+                className="grid h-full"
+                style={{
+                    gridTemplateColumns: `repeat(${item.length}, minmax(0, 1fr))`,
+                }}
+            >
+                {item.map(({ label, labelPendek, href, ikon: Ikon, aktif }) => (
                     <li key={label}>
                         <Link
                             href={href}
                             aria-current={aktif ? 'page' : undefined}
                             className={clsx(
-                                'relative flex h-full min-h-target-min flex-col items-center justify-center gap-1 px-1 text-keterangan transition-colors',
+                                'relative flex h-full min-h-target-min flex-col items-center justify-center gap-1 px-1 text-center text-keterangan leading-tight transition-colors',
                                 aktif
                                     ? 'font-bold text-brand-700'
                                     : 'text-ink-600',
@@ -46,7 +53,7 @@ export function NavigasiBawah({ item }: { item: ItemNavigasi[] }) {
                                 />
                             )}
                             <Ikon aria-hidden="true" className="size-5" />
-                            {label}
+                            {labelPendek ?? label}
                         </Link>
                     </li>
                 ))}
