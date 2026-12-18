@@ -57,27 +57,24 @@ test('cari dengan nama anak, nama ibu, atau sebagian NIK (FR-50)', function () {
     daftar_anak(['cari' => 'na'])->assertInertia(fn ($page) => $page->where('jumlah', 2));
 });
 
-test('saring jenis kelamin, kelompok umur, dan dusun sekaligus (FR-50)', function () {
-    Anak::factory()->create(['nama' => 'A', 'jenis_kelamin' => 'L', 'tanggal_lahir' => today()->subMonths(8), 'dusun' => 'Melati']);
-    Anak::factory()->create(['nama' => 'B', 'jenis_kelamin' => 'P', 'tanggal_lahir' => today()->subMonths(8), 'dusun' => 'Melati']);
-    Anak::factory()->create(['nama' => 'C', 'jenis_kelamin' => 'L', 'tanggal_lahir' => today()->subMonths(30), 'dusun' => 'Melati']);
-    Anak::factory()->create(['nama' => 'D', 'jenis_kelamin' => 'L', 'tanggal_lahir' => today()->subMonths(8), 'dusun' => 'Mawar']);
+test('saring jenis kelamin dan kelompok umur sekaligus (FR-50)', function () {
+    Anak::factory()->create(['nama' => 'A', 'jenis_kelamin' => 'L', 'tanggal_lahir' => today()->subMonths(8)]);
+    Anak::factory()->create(['nama' => 'B', 'jenis_kelamin' => 'P', 'tanggal_lahir' => today()->subMonths(8)]);
+    Anak::factory()->create(['nama' => 'C', 'jenis_kelamin' => 'L', 'tanggal_lahir' => today()->subMonths(30)]);
+    Anak::factory()->create(['nama' => 'D', 'jenis_kelamin' => 'L', 'tanggal_lahir' => today()->subMonths(8)]);
 
     daftar_anak(['jk' => 'L'])->assertInertia(fn ($page) => $page->where('jumlah', 3));
     daftar_anak(['umur' => '6-11'])->assertInertia(fn ($page) => $page->where('jumlah', 3));
-    daftar_anak(['dusun' => 'Mawar'])->assertInertia(fn ($page) => $page->where('jumlah', 1));
-    daftar_anak(['jk' => 'L', 'umur' => '6-11', 'dusun' => 'Melati'])->assertInertia(fn ($page) => $page
-        ->where('jumlah', 1)
+    daftar_anak(['jk' => 'L', 'umur' => '6-11'])->assertInertia(fn ($page) => $page
+        ->where('jumlah', 2)
         ->where('anak.data.0.nama', 'A')
-        ->where('penyaring', ['cari' => '', 'jk' => 'L', 'umur' => '6-11', 'dusun' => 'Melati']));
+        ->where('penyaring', ['cari' => '', 'jk' => 'L', 'umur' => '6-11']));
 
     // Nilai tidak dikenal diabaikan.
     daftar_anak(['jk' => 'X', 'umur' => '1-2'])->assertInertia(fn ($page) => $page
         ->where('jumlah', 4)
         ->where('penyaring.jk', null)
         ->where('penyaring.umur', null));
-
-    daftar_anak()->assertInertia(fn ($page) => $page->where('daftarDusun', ['Mawar', 'Melati']));
 });
 
 test('kelompok umur sama dengan umur bulan penuh pada batasnya', function () {
@@ -329,7 +326,6 @@ function isian_ubah(Anak $anak, array $ganti = []): array
         'alamat' => $anak->alamat,
         'rt' => $anak->rt,
         'rw' => $anak->rw,
-        'dusun' => $anak->dusun,
         ...$ganti,
     ];
 }
@@ -348,7 +344,7 @@ test('formulir ubah terisi data anak (S16)', function () {
 test('kader mengubah data anak dan perubahan tercatat di log aktivitas (FR-52, NFR-06)', function () {
     $kader = User::factory()->create(['name' => 'Dewi Lestari']);
     $this->actingAs($kader);
-    $anak = Anak::factory()->create(['nama' => 'Raka', 'alamat' => 'Jl. Lama', 'dusun' => 'Melati']);
+    $anak = Anak::factory()->create(['nama' => 'Raka', 'alamat' => 'Jl. Lama']);
 
     $this->put(route('data-anak.perbarui', $anak), isian_ubah($anak, [
         'nama' => 'Raka Pratama',
@@ -489,6 +485,94 @@ test('Ketua memulihkan anak terhapus beserta riwayatnya (FR-53)', function () {
         ->and($anak->activitiesAsSubject()->where('event', 'restored')->exists())->toBeTrue();
 });
 
+test('kader biasa tidak dapat menghapus permanen anak terhapus (FR-53)', function () {
+    $anak = Anak::factory()->create(['nama' => 'Raka']);
+    $anak->delete();
+
+    $this->delete(route('data-anak.hapus-permanen', $anak), ['konfirmasi' => 'Raka'])
+        ->assertForbidden();
+
+    expect(Anak::withTrashed()->find($anak->id))->not->toBeNull();
+});
+
+test('Ketua menghapus permanen anak terhapus setelah mengetik namanya beserta riwayatnya (FR-53)', function () {
+    $this->actingAs(User::factory()->ketua()->create());
+    $anak = Anak::factory()->create(['nama' => 'Raka Pratama']);
+    $kunjungan = Kunjungan::factory()->for($anak)->selesai()->create(['tanggal' => today()]);
+    Pengukuran::factory()->for($anak)->create(['kunjungan_id' => $kunjungan->id]);
+    $anak->delete();
+
+    $this->delete(route('data-anak.hapus-permanen', $anak), ['konfirmasi' => 'Raka'])
+        ->assertSessionHasErrors(['konfirmasi' => 'Nama yang diketik tidak sama dengan nama anak.']);
+    expect(Anak::withTrashed()->find($anak->id))->not->toBeNull();
+
+    $this->delete(route('data-anak.hapus-permanen', $anak), ['konfirmasi' => '  raka pratama '])
+        ->assertRedirect(route('data-anak.terhapus'));
+
+    expect(Anak::withTrashed()->find($anak->id))->toBeNull()
+        ->and(Kunjungan::query()->where('anak_id', $anak->id)->exists())->toBeFalse()
+        ->and(Pengukuran::query()->where('anak_id', $anak->id)->exists())->toBeFalse();
+});
+
+test('kader biasa tidak dapat memulihkan atau menghapus permanen massal (FR-53)', function () {
+    $a = Anak::factory()->create(['nama' => 'Raka']);
+    $b = Anak::factory()->create(['nama' => 'Sari']);
+    $a->delete();
+    $b->delete();
+
+    $this->post(route('data-anak.terhapus.pulihkan'), ['ids' => [$a->id]])->assertForbidden();
+    $this->delete(route('data-anak.terhapus.hapus-permanen'), [
+        'ids' => [$a->id],
+        'konfirmasi' => 'HAPUS PERMANEN',
+    ])->assertForbidden();
+
+    expect(Anak::onlyTrashed()->count())->toBe(2);
+});
+
+test('Ketua memulihkan beberapa anak terhapus sekaligus (FR-53)', function () {
+    $this->actingAs(User::factory()->ketua()->create());
+    $a = Anak::factory()->create(['nama' => 'Raka']);
+    $b = Anak::factory()->create(['nama' => 'Sari']);
+    $c = Anak::factory()->create(['nama' => 'Tono']);
+    $a->delete();
+    $b->delete();
+    $c->delete();
+
+    $this->post(route('data-anak.terhapus.pulihkan'), ['ids' => [$a->id, $b->id]])
+        ->assertRedirect(route('data-anak.terhapus'));
+
+    expect($a->refresh()->trashed())->toBeFalse()
+        ->and($b->refresh()->trashed())->toBeFalse()
+        ->and($c->refresh()->trashed())->toBeTrue();
+});
+
+test('Ketua menghapus permanen beberapa anak terhapus sekaligus setelah mengetik konfirmasi (FR-53)', function () {
+    $this->actingAs(User::factory()->ketua()->create());
+    $a = Anak::factory()->create(['nama' => 'Raka']);
+    $b = Anak::factory()->create(['nama' => 'Sari']);
+    $c = Anak::factory()->create(['nama' => 'Tono']);
+    Kunjungan::factory()->for($a)->selesai()->create(['tanggal' => today()]);
+    $a->delete();
+    $b->delete();
+    $c->delete();
+
+    $this->delete(route('data-anak.terhapus.hapus-permanen'), [
+        'ids' => [$a->id, $b->id],
+        'konfirmasi' => 'hapus',
+    ])->assertSessionHasErrors(['konfirmasi']);
+    expect(Anak::onlyTrashed()->count())->toBe(3);
+
+    $this->delete(route('data-anak.terhapus.hapus-permanen'), [
+        'ids' => [$a->id, $b->id],
+        'konfirmasi' => ' hapus permanen ',
+    ])->assertRedirect(route('data-anak.terhapus'));
+
+    expect(Anak::withTrashed()->find($a->id))->toBeNull()
+        ->and(Anak::withTrashed()->find($b->id))->toBeNull()
+        ->and(Kunjungan::query()->where('anak_id', $a->id)->exists())->toBeFalse()
+        ->and(Anak::withTrashed()->find($c->id)?->trashed())->toBeTrue();
+});
+
 test('model:prune menghapus permanen anak yang terhapus lebih dari 30 hari beserta riwayatnya', function () {
     $lama = Anak::factory()->create();
     $kunjungan = Kunjungan::factory()->for($lama)->selesai()->create(['tanggal' => today()->subMonths(2)]);
@@ -534,7 +618,6 @@ test('unduh CSV Data Anak sesuai PRD 7.3: BOM, titik koma, DD/MM/YYYY, NIK teks,
         'alamat' => 'Jl. Melati 5',
         'rt' => 3,
         'rw' => null,
-        'dusun' => 'Melati',
     ]);
     Kunjungan::factory()->for($anak)->selesai()->create(['tanggal' => '2026-10-05']);
 
@@ -547,8 +630,8 @@ test('unduh CSV Data Anak sesuai PRD 7.3: BOM, titik koma, DD/MM/YYYY, NIK teks,
 
     expect($isi)->toStartWith("\xEF\xBB\xBF")
         ->and(explode("\r\n", substr($isi, 3)))->toBe([
-            'Nama;NIK;"No KK";"Punya Buku KIA";"Jenis Kelamin";"Tempat Lahir";"Tanggal Lahir";"Umur (bulan)";"Nama Ibu";"NIK Ibu";"Nama Ayah";"NIK Ayah";"No HP";Alamat;RT;RW;Dusun;"Kunjungan Terakhir"',
-            '"Nayla; Putri";"=""1871010101010042""";"=""1871010101010099""";Ya;Perempuan;"Bandar Lampung";09/05/2025;17;"Dewi ""Ani""";;;;"=""081234567890""";"Jl. Melati 5";3;;Melati;05/10/2026',
+            'Nama;NIK;"No KK";"Punya Buku KIA";"Jenis Kelamin";"Tempat Lahir";"Tanggal Lahir";"Umur (bulan)";"Nama Ibu";"NIK Ibu";"Nama Ayah";"NIK Ayah";"No HP";Alamat;RT;RW;"Kunjungan Terakhir"',
+            '"Nayla; Putri";"=""1871010101010042""";"=""1871010101010099""";Ya;Perempuan;"Bandar Lampung";09/05/2025;17;"Dewi ""Ani""";;;;"=""081234567890""";"Jl. Melati 5";3;;05/10/2026',
             '',
         ]);
 
