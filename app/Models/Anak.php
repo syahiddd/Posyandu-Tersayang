@@ -37,14 +37,13 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string $alamat
  * @property int|null $rt
  * @property int|null $rw
- * @property string $dusun
  * @property Carbon|null $deleted_at
  */
 #[Table('anak')]
 #[Fillable([
     'nama', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'nik', 'no_kk', 'punya_buku_kia',
     'nama_ibu', 'nik_ibu', 'nama_ayah', 'nik_ayah', 'no_hp',
-    'alamat', 'rt', 'rw', 'dusun',
+    'alamat', 'rt', 'rw',
 ])]
 class Anak extends Model
 {
@@ -77,7 +76,7 @@ class Anak extends Model
             ->logOnly([
                 'nama', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'nik', 'no_kk', 'punya_buku_kia',
                 'nama_ibu', 'nik_ibu', 'nama_ayah', 'nik_ayah', 'no_hp',
-                'alamat', 'rt', 'rw', 'dusun',
+                'alamat', 'rt', 'rw',
             ])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
