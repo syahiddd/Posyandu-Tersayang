@@ -8,6 +8,7 @@ import {
     ChevronRight,
     KeyRound,
     LogOut,
+    Ruler,
     Settings,
     ShieldCheck,
     Syringe,
@@ -18,6 +19,7 @@ import type { ReactNode } from 'react';
 import {
     dataPosyandu,
     gantiSandi,
+    indikasiStunting,
     logout,
     panduanKia,
     pengaturanAkun,
@@ -180,6 +182,12 @@ export default function Lainnya() {
                         keterangan="Cakupan imunisasi seluruh anak"
                         href={rekapImunisasi()}
                         ikon={Syringe}
+                    />
+                    <BarisMenu
+                        label="Indikasi Stunting"
+                        keterangan="Prevalensi balita pendek dan sangat pendek (SDGs 2.2.1)"
+                        href={indikasiStunting()}
+                        ikon={Ruler}
                     />
                     <BarisMenu
                         label="Data Posyandu"
