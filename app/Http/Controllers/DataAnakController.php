@@ -17,9 +17,11 @@ use App\Models\User;
 use App\Support\Tanggal;
 use App\Support\Umur;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -28,8 +30,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Menu Data Anak (PRD 4.9, DESIGN S14): daftar seluruh anak dengan
- * pencarian nama atau NIK, serta penyaring jenis kelamin, kelompok umur,
- * dan dusun (FR-50). NIK tersamar di daftar (NFR-05). Di atas daftar
+ * pencarian nama atau NIK, serta penyaring jenis kelamin dan kelompok umur
+ * (FR-50). NIK tersamar di daftar (NFR-05). Di atas daftar
  * tampil ringkasan seluruh anak (FR-69), dan tiap kartu memuat hasil ukur
  * terakhir serta status imunisasi (FR-70).
  */
@@ -53,7 +55,6 @@ class DataAnakController extends Controller
                 ->orderBy('id')
                 ->paginate(self::PER_HALAMAN)
                 ->through(fn (Anak $anak) => TampilanAnak::ringkasLengkap($anak))),
-            'daftarDusun' => fn () => Anak::query()->distinct()->orderBy('dusun')->pluck('dusun'),
             'jumlahTerhapus' => fn () => $request->user()?->can('viewTrashed', Anak::class)
                 ? Anak::onlyTrashed()->count()
                 : null,
@@ -81,7 +82,7 @@ class DataAnakController extends Controller
         return BerkasCsv::unduh('data-anak', [
             'Nama', 'NIK', 'No KK', 'Punya Buku KIA', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Umur (bulan)',
             'Nama Ibu', 'NIK Ibu', 'Nama Ayah', 'NIK Ayah', 'No HP',
-            'Alamat', 'RT', 'RW', 'Dusun', 'Kunjungan Terakhir',
+            'Alamat', 'RT', 'RW', 'Kunjungan Terakhir',
         ], $query->cursor()->map(fn (Anak $anak) => [
             $anak->nama,
             BerkasCsv::teks($anak->nik),
@@ -103,7 +104,6 @@ class DataAnakController extends Controller
             $anak->alamat,
             $anak->rt,
             $anak->rw,
-            $anak->dusun,
             BerkasCsv::tanggal($anak->getAttribute('kunjungan_terakhir')),
         ]));
     }
@@ -150,7 +150,6 @@ class DataAnakController extends Controller
         return Inertia::render('data-anak/ubah', [
             'anak' => TampilanDetailAnak::isian($anak),
             'hariIni' => today()->toDateString(),
-            'daftarDusun' => Anak::query()->distinct()->orderBy('dusun')->pluck('dusun'),
         ]);
     }
 
@@ -235,28 +234,128 @@ class DataAnakController extends Controller
     }
 
     /**
+     * Ketua Kader menghapus permanen anak terhapus setelah mengetik namanya
+     * (FR-53). Riwayat kunjungan, pengukuran, dan layanan ikut terhapus lewat
+     * FK cascade, sama seperti pemangkasan otomatis setelah 30 hari.
+     */
+    public function hapusPermanen(Request $request, Anak $anak): RedirectResponse
+    {
+        Gate::authorize('forceDelete', $anak);
+
+        $request->validate(['konfirmasi' => ['required', 'string']]);
+
+        if (mb_strtolower(trim((string) $request->input('konfirmasi'))) !== mb_strtolower(trim($anak->nama))) {
+            throw ValidationException::withMessages(['konfirmasi' => 'Nama yang diketik tidak sama dengan nama anak.']);
+        }
+
+        $nama = $anak->nama;
+        $anak->forceDelete();
+
+        Inertia::flash('toast', ['pesan' => "Data {$nama} dihapus permanen"]);
+
+        return redirect()->route('data-anak.terhapus');
+    }
+
+    /**
+     * Ketua Kader memulihkan beberapa anak terhapus sekaligus (FR-53).
+     */
+    public function pulihkanMassal(Request $request): RedirectResponse
+    {
+        Gate::authorize('viewTrashed', Anak::class);
+
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $daftar = $this->anakTerhapusTerpilih($data['ids']);
+
+        foreach ($daftar as $anak) {
+            Gate::authorize('restore', $anak);
+        }
+
+        DB::transaction(function () use ($daftar) {
+            $daftar->each->restore();
+        });
+
+        Inertia::flash('toast', ['pesan' => "{$daftar->count()} data anak dipulihkan"]);
+
+        return redirect()->route('data-anak.terhapus');
+    }
+
+    /**
+     * Ketua Kader menghapus permanen beberapa anak terhapus sekaligus (FR-53)
+     * setelah mengetik HAPUS PERMANEN.
+     */
+    public function hapusPermanenMassal(Request $request): RedirectResponse
+    {
+        Gate::authorize('viewTrashed', Anak::class);
+
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ]);
+
+        if (mb_strtoupper(trim((string) $request->input('konfirmasi'))) !== 'HAPUS PERMANEN') {
+            throw ValidationException::withMessages(['konfirmasi' => 'Ketik HAPUS PERMANEN untuk memastikan.']);
+        }
+
+        $daftar = $this->anakTerhapusTerpilih($data['ids']);
+
+        foreach ($daftar as $anak) {
+            Gate::authorize('forceDelete', $anak);
+        }
+
+        $jumlah = $daftar->count();
+
+        DB::transaction(function () use ($daftar) {
+            $daftar->each->forceDelete();
+        });
+
+        Inertia::flash('toast', ['pesan' => "{$jumlah} data anak dihapus permanen"]);
+
+        return redirect()->route('data-anak.terhapus');
+    }
+
+    /**
+     * Ambil anak terhapus sesuai pilihan; gagal bila ada id yang tidak valid.
+     *
+     * @param  array<int, int|string>  $ids
+     * @return Collection<int, Anak>
+     */
+    private function anakTerhapusTerpilih(array $ids)
+    {
+        $id = array_values(array_unique(array_map('intval', $ids)));
+        $daftar = Anak::onlyTrashed()->whereIn('id', $id)->get();
+
+        if ($daftar->count() !== count($id)) {
+            throw ValidationException::withMessages(['ids' => 'Sebagian data anak terhapus tidak ditemukan.']);
+        }
+
+        return $daftar;
+    }
+
+    /**
      * Penyaring dari query string; nilai yang tidak dikenal diabaikan.
      *
-     * @return array{cari: string, jk: string|null, umur: string|null, dusun: string|null}
+     * @return array{cari: string, jk: string|null, umur: string|null}
      */
     private function penyaring(Request $request): array
     {
         $jk = JenisKelamin::tryFrom((string) $request->query('jk'));
         $umur = KelompokUmur::tryFrom((string) $request->query('umur'));
-        $dusun = trim((string) $request->query('dusun'));
 
         return [
             'cari' => trim((string) $request->query('cari')),
             'jk' => $jk?->value,
             'umur' => $umur?->value,
-            'dusun' => $dusun === '' ? null : $dusun,
         ];
     }
 
     /**
      * Query daftar sesuai penyaring; dipakai juga untuk unduh CSV (FR-54).
      *
-     * @param  array{cari: string, jk: string|null, umur: string|null, dusun: string|null}  $penyaring
+     * @param  array{cari: string, jk: string|null, umur: string|null}  $penyaring
      * @return Builder<Anak>
      */
     private function query(array $penyaring): Builder
@@ -269,10 +368,6 @@ class DataAnakController extends Controller
 
         if ($penyaring['umur'] !== null) {
             KelompokUmur::from($penyaring['umur'])->terapkan($query);
-        }
-
-        if ($penyaring['dusun'] !== null) {
-            $query->where('dusun', $penyaring['dusun']);
         }
 
         return $query;
