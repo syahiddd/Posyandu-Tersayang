@@ -49,11 +49,7 @@ const ISIAN_UKUR = [
  * alamat) agar kader mudah memindai dan tidak kehilangan posisi saat
  * menggulir. Isian pendek berpasangan dua kolom di tablet.
  */
-export default function TambahAnak({
-    hariIni,
-    anakSamaNik,
-    kemiripan,
-}: Props) {
+export default function TambahAnak({ hariIni, anakSamaNik, kemiripan }: Props) {
     const form = useForm<DataAnak>({
         ...IDENTITAS_KOSONG,
         ukur_tanggal: '',

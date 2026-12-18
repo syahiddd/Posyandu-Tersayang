@@ -41,10 +41,8 @@ export default function DataAnakTerhapus({ anak }: { anak: AnakTerhapus[] }) {
     const konfirmasiMassalCocok =
         hapusMassal.data.konfirmasi.trim().toLocaleUpperCase('id') ===
         'HAPUS PERMANEN';
-    const semuaTerpilih =
-        anak.length > 0 && terpilih.size === anak.length;
-    const sebagianTerpilih =
-        terpilih.size > 0 && terpilih.size < anak.length;
+    const semuaTerpilih = anak.length > 0 && terpilih.size === anak.length;
+    const sebagianTerpilih = terpilih.size > 0 && terpilih.size < anak.length;
 
     useEffect(() => {
         if (refPilihSemua.current) {
@@ -286,9 +284,9 @@ export default function DataAnakTerhapus({ anak }: { anak: AnakTerhapus[] }) {
                     }}
                 >
                     <p>
-                        Data anak beserta seluruh riwayat kunjungan,
-                        pengukuran, dan layanannya akan dihapus permanen dan
-                        tidak dapat dipulihkan lagi.
+                        Data anak beserta seluruh riwayat kunjungan, pengukuran,
+                        dan layanannya akan dihapus permanen dan tidak dapat
+                        dipulihkan lagi.
                     </p>
                     {targetHapus !== null && (
                         <IsianTeks
@@ -326,9 +324,9 @@ export default function DataAnakTerhapus({ anak }: { anak: AnakTerhapus[] }) {
                     }}
                 >
                     <p>
-                        Semua data anak yang dipilih beserta riwayat
-                        kunjungan, pengukuran, dan layanannya akan dihapus
-                        permanen dan tidak dapat dipulihkan lagi.
+                        Semua data anak yang dipilih beserta riwayat kunjungan,
+                        pengukuran, dan layanannya akan dihapus permanen dan
+                        tidak dapat dipulihkan lagi.
                     </p>
                     <IsianTeks
                         id="isian-konfirmasi-permanen-massal"
