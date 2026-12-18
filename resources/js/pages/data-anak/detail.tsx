@@ -16,6 +16,7 @@ import {
     ShieldAlert,
     Stethoscope,
     Syringe,
+    TriangleAlert,
     User,
     Users,
 } from 'lucide-react';
@@ -244,7 +245,7 @@ export default function DetailDataAnak({
             <div className="flex min-h-dvh flex-col bg-gradient-to-b from-brand-50/70 via-paper to-paper">
                 <HeaderAnak
                     nama={anak.nama}
-                    keterangan={`${laki ? 'Laki-laki' : 'Perempuan'} · ${formatUmurLengkap(anak.umurBulan)}`}
+                    keterangan={`${laki ? 'Laki-laki' : 'Perempuan'} · ${formatUmurLengkap(anak.umurBulan)}${anak.kategori === 'busui' ? ' · Busui' : ''}`}
                     jenisKelamin={anak.jenisKelamin}
                     kembali={dataAnak()}
                     kembaliLewatPost={false}
@@ -383,7 +384,21 @@ export default function DetailDataAnak({
                                 </Seksi>
                             )}
 
-                            <Seksi judul="Identitas anak" ikon={IdCard}>
+                            <Seksi
+                                judul="Identitas anak"
+                                ikon={IdCard}
+                                aksi={
+                                    anak.kategori === 'busui' ? (
+                                        <span className="inline-flex items-center gap-1 rounded-pill border border-brand-200 bg-brand-50 px-2 py-0.5 text-keterangan font-bold text-brand-800">
+                                            <Baby
+                                                aria-hidden="true"
+                                                className="size-3"
+                                            />
+                                            Busui
+                                        </span>
+                                    ) : undefined
+                                }
+                            >
                                 <dl className="grid tablet:grid-cols-2 tablet:gap-x-6">
                                     <Baris
                                         label="Nama lengkap"
@@ -430,6 +445,15 @@ export default function DetailDataAnak({
                                         label="Jenis kelamin"
                                         nilai={laki ? 'Laki-laki' : 'Perempuan'}
                                         ikon={User}
+                                    />
+                                    <Baris
+                                        label="Kategori data"
+                                        nilai={
+                                            anak.kategori === 'busui'
+                                                ? 'Busui (ibu menyusui)'
+                                                : 'Balita'
+                                        }
+                                        ikon={Users}
                                     />
                                     <Baris
                                         label="Punya Buku KIA"
@@ -678,6 +702,30 @@ export default function DetailDataAnak({
                                                             </div>
                                                         </div>
                                                         <div className="flex flex-wrap items-center gap-1.5">
+                                                            {ukur.peringatan && (
+                                                                <span
+                                                                    className={clsx(
+                                                                        'inline-flex items-center gap-1 rounded-pill border px-2.5 py-1 text-keterangan font-bold',
+                                                                        ukur
+                                                                            .peringatan
+                                                                            .tingkat ===
+                                                                            'bahaya'
+                                                                            ? 'border-status-bahaya-teks/30 bg-status-bahaya-latar text-status-bahaya-teks'
+                                                                            : 'border-status-waspada-teks/30 bg-status-waspada-latar text-status-waspada-teks',
+                                                                    )}
+                                                                >
+                                                                    <TriangleAlert
+                                                                        aria-hidden="true"
+                                                                        className="size-3.5 shrink-0"
+                                                                    />
+                                                                    {ukur
+                                                                        .peringatan
+                                                                        .tingkat ===
+                                                                    'bahaya'
+                                                                        ? 'Ukuran tidak wajar'
+                                                                        : 'Ukuran perlu diperiksa'}
+                                                                </span>
+                                                            )}
                                                             {status && (
                                                                 <ChipStatus
                                                                     varian={
@@ -694,6 +742,30 @@ export default function DetailDataAnak({
                                                             )}
                                                         </div>
                                                     </div>
+
+                                                    {ukur.peringatan && (
+                                                        <Banner
+                                                            varian={
+                                                                ukur.peringatan
+                                                                    .tingkat ===
+                                                                'bahaya'
+                                                                    ? 'bahaya'
+                                                                    : 'peringatan'
+                                                            }
+                                                            judul={
+                                                                ukur.peringatan
+                                                                    .tingkat ===
+                                                                'bahaya'
+                                                                    ? 'Nilai tidak wajar'
+                                                                    : 'Perlu diperiksa'
+                                                            }
+                                                            className="mt-2.5"
+                                                        >
+                                                            {ukur.peringatan.pesan.join(
+                                                                ' ',
+                                                            )}
+                                                        </Banner>
+                                                    )}
 
                                                     <dl className="mt-2.5 grid grid-cols-2 gap-2 tablet:grid-cols-4">
                                                         <PetakUkur
@@ -734,6 +806,29 @@ export default function DetailDataAnak({
                                                             ikon={Baby}
                                                         />
                                                     </dl>
+
+                                                    {(ukur.bbIbu !== null ||
+                                                        ukur.tbIbu !==
+                                                            null) && (
+                                                        <dl className="mt-2 grid grid-cols-2 gap-2 tablet:grid-cols-4">
+                                                            <PetakUkur
+                                                                label="BB ibu"
+                                                                nilai={nilaiUkur(
+                                                                    ukur.bbIbu,
+                                                                    'kg',
+                                                                )}
+                                                                ikon={Scale}
+                                                            />
+                                                            <PetakUkur
+                                                                label="TB ibu"
+                                                                nilai={nilaiUkur(
+                                                                    ukur.tbIbu,
+                                                                    'cm',
+                                                                )}
+                                                                ikon={Ruler}
+                                                            />
+                                                        </dl>
+                                                    )}
                                                 </li>
                                             );
                                         })}

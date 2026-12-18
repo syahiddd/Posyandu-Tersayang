@@ -1,4 +1,5 @@
 import { clsx } from 'clsx';
+import { TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /**
@@ -14,6 +15,8 @@ export type PropsBidang = {
     petunjuk?: ReactNode;
     galat?: string;
     peringatan?: string;
+    /** Merah untuk nilai tidak wajar, kuning untuk yang perlu dicek. */
+    tingkatPeringatan?: 'bahaya' | 'waspada';
     children: ReactNode;
     className?: string;
 };
@@ -51,6 +54,7 @@ export function Bidang({
     petunjuk,
     galat,
     peringatan,
+    tingkatPeringatan = 'waspada',
     children,
     className,
 }: PropsBidang) {
@@ -101,13 +105,17 @@ export function Bidang({
                 <p
                     id={idPesan(id)}
                     className={clsx(
-                        'col-span-2 text-keterangan font-bold',
-                        galat
+                        'col-span-2 flex items-start gap-1.5 text-keterangan font-bold',
+                        galat || (peringatan && tingkatPeringatan === 'bahaya')
                             ? 'text-status-bahaya-teks'
                             : 'text-status-waspada-teks',
                     )}
                 >
-                    {galat ?? peringatan}
+                    <TriangleAlert
+                        aria-hidden="true"
+                        className="mt-0.5 size-3.5 shrink-0"
+                    />
+                    <span>{galat ?? peringatan}</span>
                 </p>
             )}
         </div>
@@ -118,11 +126,13 @@ export function Bidang({
 export function kelasBingkai({
     galat,
     peringatan,
+    tingkatPeringatan = 'waspada',
     bacaSaja,
     bulat = true,
 }: {
     galat?: string;
     peringatan?: string;
+    tingkatPeringatan?: 'bahaya' | 'waspada';
     bacaSaja?: boolean;
     /** Isian satu baris memakai kapsul; area teks memakai sudut besar. */
     bulat?: boolean;
@@ -132,7 +142,7 @@ export function kelasBingkai({
         bulat ? 'rounded-pill' : 'rounded-lg',
         'disabled:cursor-not-allowed disabled:border-ink-300 disabled:bg-ink-100 disabled:text-ink-500 disabled:shadow-none',
         bacaSaja && 'border-dashed border-ink-400 bg-ink-100 shadow-none',
-        galat
+        galat || (peringatan && tingkatPeringatan === 'bahaya')
             ? 'border-2 border-status-bahaya-teks shadow-none'
             : peringatan
               ? 'border-2 border-status-waspada-teks shadow-none'

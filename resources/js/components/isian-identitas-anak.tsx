@@ -4,12 +4,14 @@ import type { ReactNode } from 'react';
 import { IsianAngka } from '@/components/dasar/isian-angka';
 import { AreaTeks, IsianTeks } from '@/components/dasar/isian-teks';
 import { KontrolSegmen } from '@/components/dasar/kontrol-segmen';
-import type { JenisKelamin } from '@/types';
+import type { JenisKelamin, KategoriAnak } from '@/types';
 
 /** Isian identitas, orang tua, dan alamat anak (PRD Tabel 10). */
 export type DataIdentitasAnak = {
     nama: string;
     jenis_kelamin: JenisKelamin | '';
+    /** Kategori data: balita atau busui (ibu menyusui). */
+    kategori: KategoriAnak;
     tempat_lahir: string;
     tanggal_lahir: string;
     nik: string;
@@ -30,6 +32,7 @@ export type DataIdentitasAnak = {
 export const IDENTITAS_KOSONG: DataIdentitasAnak = {
     nama: '',
     jenis_kelamin: '',
+    kategori: 'balita',
     tempat_lahir: '',
     tanggal_lahir: '',
     nik: '',
@@ -136,6 +139,22 @@ export function IsianIdentitasAnak({
                 />
 
                 <KontrolSegmen
+                    id="isian-kategori"
+                    label="Kategori data"
+                    nama="kategori"
+                    opsi={[
+                        { nilai: 'balita', label: 'Balita' },
+                        { nilai: 'busui', label: 'Busui' },
+                    ]}
+                    nilai={data.kategori || null}
+                    onUbah={(nilai) => ubah('kategori', nilai)}
+                    galat={galat.kategori}
+                />
+                <p className="-mt-2 text-keterangan text-ink-600">
+                    Pilih Busui untuk data anak dari ibu menyusui.
+                </p>
+
+                <KontrolSegmen
                     id="isian-jenis_kelamin"
                     label="Jenis kelamin"
                     nama="jenis_kelamin"
@@ -214,7 +233,7 @@ export function IsianIdentitasAnak({
                     <IsianAngka
                         jenis="digit"
                         label="NIK ibu"
-                        petunjuk="16 digit, boleh dikosongkan"
+                        petunjuk="15 sampai 16 digit, boleh dikosongkan"
                         maxLength={16}
                         {...angka('nik_ibu')}
                     />
@@ -265,11 +284,12 @@ export function IsianIdentitasAnak({
                         maxLength={3}
                         {...angka('rt')}
                     />
-                    <IsianAngka
-                        jenis="digit"
+                    <IsianTeks
                         label="RW"
-                        maxLength={3}
-                        {...angka('rw')}
+                        petunjuk="Contoh: 1A, 1B, 2A"
+                        maxLength={10}
+                        autoComplete="off"
+                        {...teks('rw')}
                     />
                 </div>
             </KartuIsian>

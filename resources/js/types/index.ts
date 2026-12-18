@@ -16,6 +16,16 @@ export type AntreanMeja = {
 
 export type JenisKelamin = 'L' | 'P';
 
+/** Kategori data: balita atau data busui (ibu menyusui). */
+export type KategoriAnak = 'balita' | 'busui';
+
+/** Peringatan lunak hasil ukur: merah (tidak wajar) atau kuning (perlu dicek). */
+export type PeringatanUkur = {
+    tingkat: 'bahaya' | 'waspada';
+    jumlah: number;
+    pesan: string[];
+};
+
 /** Kartu anak di antrean (DESIGN bab 7). */
 export type KartuAntrean = {
     id: number;
@@ -59,6 +69,7 @@ export type RingkasanAnak = {
     id: number;
     nama: string;
     jenisKelamin: JenisKelamin;
+    kategori?: KategoriAnak;
     umurBulan: number;
     tanggalLahir: string;
     namaIbu: string;
@@ -78,6 +89,7 @@ export type UkurTerakhir = {
     tanggal: string;
     bb: string | null;
     pbTb: string | null;
+    peringatan?: PeringatanUkur | null;
 };
 
 /** Status imunisasi anak di kartu daftar Data Anak (FR-30, FR-50). */
@@ -143,6 +155,7 @@ export type DetailAnak = {
     id: number;
     nama: string;
     jenisKelamin: JenisKelamin;
+    kategori: KategoriAnak;
     umurBulan: number;
     tempatLahir: string | null;
     tanggalLahir: string;
@@ -158,7 +171,7 @@ export type DetailAnak = {
     noHp: string | null;
     alamat: string;
     rt: number | null;
-    rw: number | null;
+    rw: string | null;
 };
 
 /** Satu pengukuran di riwayat anak (FR-51); nilai desimal bertitik dari server. */
@@ -171,6 +184,9 @@ export type RiwayatPengukuran = {
     caraUkur: 'telentang' | 'berdiri' | null;
     lila: string | null;
     lk: string | null;
+    bbIbu: string | null;
+    tbIbu: string | null;
+    peringatan: PeringatanUkur | null;
     statusNt: 'N' | 'T' | 'tidak_ditimbang' | null;
     dariBukuKia: boolean;
 };

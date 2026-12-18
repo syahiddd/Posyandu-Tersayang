@@ -32,6 +32,7 @@ type PropsIsianAngka = Omit<
     petunjuk?: string;
     galat?: string;
     peringatan?: string;
+    tingkatPeringatan?: 'bahaya' | 'waspada';
     bacaSaja?: boolean;
     className?: string;
 };
@@ -48,6 +49,7 @@ export function IsianAngka({
     petunjuk,
     galat,
     peringatan,
+    tingkatPeringatan = 'waspada',
     bacaSaja = false,
     className,
     id,
@@ -80,11 +82,17 @@ export function IsianAngka({
             petunjuk={bacaSaja ? undefined : teksPetunjuk}
             galat={galat}
             peringatan={peringatan}
+            tingkatPeringatan={tingkatPeringatan}
             className={className}
         >
             <div
                 className={clsx(
-                    kelasBingkai({ galat, peringatan, bacaSaja }),
+                    kelasBingkai({
+                        galat,
+                        peringatan,
+                        tingkatPeringatan,
+                        bacaSaja,
+                    }),
                     'flex h-control-h items-center focus-within:border-brand-700',
                     // Cincin fokus (bab 10.3) di bingkai, bukan di dalam isian.
                     'focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-ink-900',

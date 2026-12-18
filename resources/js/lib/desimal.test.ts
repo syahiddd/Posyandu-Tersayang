@@ -13,9 +13,14 @@ describe('parseDesimal (FR-20)', () => {
         expect(parseDesimal(' 88,0 ')).toBe(88);
     });
 
-    it('menolak lebih dari satu angka di belakang koma (PRD 7.2)', () => {
-        expect(parseDesimal('7,25')).toBeNull();
-        expect(parseDesimal('8.55')).toBeNull();
+    it('menerima sampai dua angka di belakang koma', () => {
+        expect(parseDesimal('7,25')).toBe(7.25);
+        expect(parseDesimal('8.55')).toBe(8.55);
+    });
+
+    it('menolak lebih dari dua angka di belakang koma (PRD 7.2)', () => {
+        expect(parseDesimal('7,255')).toBeNull();
+        expect(parseDesimal('8.555')).toBeNull();
     });
 
     it('menolak huruf, tanda ganda, dan isian kosong', () => {
@@ -35,8 +40,9 @@ describe('parseDesimal (FR-20)', () => {
 });
 
 describe('formatDesimal', () => {
-    it('menampilkan satu desimal dengan koma', () => {
+    it('menampilkan satu atau dua desimal dengan koma', () => {
         expect(formatDesimal(8.5)).toBe('8,5');
+        expect(formatDesimal(8.41)).toBe('8,41');
         expect(formatDesimal(13)).toBe('13,0');
     });
 });
@@ -47,5 +53,10 @@ describe('saringKetikanDesimal', () => {
         expect(saringKetikanDesimal('8a.5')).toBe('8.5');
         expect(saringKetikanDesimal('8,5,1')).toBe('8,51');
         expect(saringKetikanDesimal('1.2.3')).toBe('1.23');
+    });
+
+    it('membuang angka ketiga di belakang pemisah', () => {
+        expect(saringKetikanDesimal('8,555')).toBe('8,55');
+        expect(saringKetikanDesimal('8.555')).toBe('8.55');
     });
 });

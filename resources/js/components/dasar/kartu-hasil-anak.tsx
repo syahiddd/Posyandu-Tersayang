@@ -1,6 +1,13 @@
 import { Link } from '@inertiajs/react';
 import { clsx } from 'clsx';
-import { CircleCheck, Clock, Scale, ShieldCheck } from 'lucide-react';
+import {
+    Baby,
+    CircleCheck,
+    Clock,
+    Scale,
+    ShieldCheck,
+    TriangleAlert,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ChipStatus } from '@/components/dasar/chip-status';
 import { formatDesimal } from '@/lib/desimal';
@@ -94,6 +101,33 @@ function BadgeStunting({ anak }: { anak: RingkasanAnak }) {
     );
 }
 
+/** Penanda peringatan hasil ukur di kartu Data Anak (merah/kuning). */
+function BadgePeringatan({ anak }: { anak: RingkasanAnak }) {
+    const peringatan = anak.ukurTerakhir?.peringatan;
+
+    if (!peringatan) {
+        return null;
+    }
+
+    const merah = peringatan.tingkat === 'bahaya';
+
+    return (
+        <span
+            title={peringatan.pesan.join(' ')}
+            className={clsx(
+                'inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-keterangan font-bold',
+                merah
+                    ? 'border-status-bahaya-teks/30 bg-status-bahaya-latar text-status-bahaya-teks'
+                    : 'border-status-waspada-teks/30 bg-status-waspada-latar text-status-waspada-teks',
+            )}
+        >
+            <TriangleAlert aria-hidden="true" className="size-3.5 shrink-0" />
+            {merah ? 'Ukuran tidak wajar' : 'Ukuran perlu diperiksa'}
+            {peringatan.jumlah > 1 && ` (${peringatan.jumlah})`}
+        </span>
+    );
+}
+
 export function KartuHasilAnak({
     anak,
     dipilih = false,
@@ -167,6 +201,12 @@ export function KartuHasilAnak({
                     >
                         {laki ? 'Laki-laki' : 'Perempuan'}
                     </span>
+                    {anak.kategori === 'busui' && (
+                        <span className="inline-flex items-center gap-1 rounded-pill bg-brand-100 px-2 py-0.5 text-label-seksi font-bold tracking-[0.04em] text-brand-800 uppercase">
+                            <Baby aria-hidden="true" className="size-3" />
+                            Busui
+                        </span>
+                    )}
                     <span className="font-bold text-ink-700">
                         {formatUmurTahunBulan(anak.umurBulan)}
                     </span>
@@ -256,6 +296,7 @@ export function KartuHasilAnak({
             {(teksUkurAnak ||
                 teksImunisasiAnak ||
                 anak.stunting ||
+                anak.ukurTerakhir?.peringatan ||
                 catatan) && (
                 <div
                     className={clsx(
@@ -286,6 +327,7 @@ export function KartuHasilAnak({
                         </ChipStatus>
                     )}
                     <BadgeStunting anak={anak} />
+                    <BadgePeringatan anak={anak} />
                     {catatan && (
                         <span className="text-kecil text-ink-700">
                             {catatan}

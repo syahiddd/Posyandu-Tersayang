@@ -2,10 +2,16 @@ import { formatDesimal, parseDesimal } from './desimal';
 
 /**
  * Aturan isian Meja 2 (FR-19 sampai FR-22, PRD 7.2). Server memeriksa
- * ulang batas yang sama; di sini untuk umpan balik saat isian ditinggalkan
- * (DESIGN 5.4 langkah 3).
+ * ulang format yang sama; nilai di luar batas wajar hanya diperingatkan
+ * (merah) dan perubahan mencolok (kuning), tidak menolak penyimpanan.
  */
 export type JenisUkur = 'bb' | 'pb_tb' | 'lila' | 'lk';
+
+export type PeringatanNilai = {
+    tingkat: 'bahaya' | 'waspada';
+    kolom: JenisUkur;
+    pesan: string;
+};
 
 export const BATAS_UKUR: Record<
     JenisUkur,
@@ -25,8 +31,8 @@ export function caraUkurBawaan(umurBulan: number): 'telentang' | 'berdiri' {
 }
 
 /**
- * Saran bila koma tampak salah letak atau terlewat, misalnya "7,25" atau
- * "725" untuk panjang badan → 72,5 (DESIGN Gambar 4).
+ * Saran bila koma tampak salah letak atau terlewat, misalnya "725" untuk
+ * panjang badan 72,5 (DESIGN Gambar 4).
  */
 export function saranNilai(teks: string, jenis: JenisUkur): number | null {
     const angka = teks.replace(/\D/g, '');
@@ -54,18 +60,18 @@ export function periksaUkur(
         return wajib ? `${label} wajib diisi.` : null;
     }
 
-    const { min, maks, satuan } = BATAS_UKUR[jenis];
+    const { satuan } = BATAS_UKUR[jenis];
     const nilai = parseDesimal(teks);
     const saran = saranNilai(teks, jenis);
     const tambahan =
         saran !== null ? ` Mungkin maksudnya ${formatDesimal(saran)}?` : '';
 
     if (nilai === null) {
-        return `Tulis angka dengan paling banyak satu angka di belakang koma, misalnya 8,5.${tambahan}`;
+        return `Tulis angka dengan paling banyak dua angka di belakang koma, misalnya 8,5.${tambahan}`;
     }
 
-    if (nilai < min || nilai > maks) {
-        return `Isi antara ${formatDesimal(min)} dan ${formatDesimal(maks)} ${satuan}.${tambahan}`;
+    if (nilai <= 0 || nilai > 999.99) {
+        return `Tulis angka lebih dari 0 dan paling banyak 999,99 ${satuan}.${tambahan}`;
     }
 
     return null;
@@ -104,4 +110,58 @@ export function peringatanPerubahan(
     }
 
     return pesan;
+}
+
+/**
+ * Peringatan lunak Meja 2: nilai di luar batas wajar (merah) dan perubahan
+ * mencolok dibanding kunjungan sebelumnya (kuning). Tidak menolak simpan.
+ */
+export function peringatanUkur(
+    sekarang: { bb: string; pb_tb: string; lila: string; lk: string },
+    sebelumnya?: {
+        bb: string | null;
+        pbTb: string | null;
+        tanggal: string;
+    } | null,
+): PeringatanNilai[] {
+    const hasil: PeringatanNilai[] = [];
+    const label: Record<JenisUkur, string> = {
+        bb: 'Berat badan',
+        pb_tb: 'Panjang/tinggi badan',
+        lila: 'Lingkar lengan atas',
+        lk: 'Lingkar kepala',
+    };
+
+    for (const kolom of ['bb', 'pb_tb', 'lila', 'lk'] as const) {
+        const nilai = parseDesimal(sekarang[kolom]);
+
+        if (nilai === null) {
+            continue;
+        }
+
+        const { min, maks, satuan } = BATAS_UKUR[kolom];
+
+        if (nilai < min || nilai > maks) {
+            hasil.push({
+                tingkat: 'bahaya',
+                kolom,
+                pesan: `${label[kolom]} ${formatDesimal(nilai)} ${satuan} di luar batas wajar ${formatDesimal(min)}–${formatDesimal(maks)} ${satuan}.`,
+            });
+        }
+    }
+
+    if (sebelumnya) {
+        for (const pesan of peringatanPerubahan(
+            { bb: sekarang.bb, pbTb: sekarang.pb_tb },
+            sebelumnya,
+        )) {
+            hasil.push({
+                tingkat: 'waspada',
+                kolom: pesan.startsWith('BB ') ? 'bb' : 'pb_tb',
+                pesan,
+            });
+        }
+    }
+
+    return hasil;
 }
