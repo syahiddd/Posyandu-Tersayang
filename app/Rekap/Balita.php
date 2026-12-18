@@ -8,9 +8,11 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Balita sasaran rekap: anak terdaftar (tidak terhapus) berumur 0–59 bulan
- * penuh pada tanggal tertentu. Dipakai sebagai baris Rekap Imunisasi
- * (FR-55) dan huruf S pada SKDN (FR-61; keputusan pemilik produk).
+ * Balita sasaran rekap: anak terdaftar (tidak terhapus), berkategori
+ * `balita`, berumur 0–59 bulan penuh pada tanggal tertentu. Data `busui`
+ * tidak termasuk sasaran balita. Dipakai sebagai baris Rekap Imunisasi
+ * (FR-55), huruf S pada SKDN (FR-61; keputusan pemilik produk), dan
+ * ringkasan Indikasi Stunting (SDGs 2.2.1).
  */
 final class Balita
 {
@@ -25,6 +27,7 @@ final class Balita
         $pada = $pada->toImmutable()->startOfDay();
 
         return Anak::query()
+            ->where('kategori', 'balita')
             ->whereDate('tanggal_lahir', '<=', $pada->toDateString())
             ->whereDate('tanggal_lahir', '>', $pada->subMonthsNoOverflow(Umur::MAKS_BULAN)->toDateString());
     }

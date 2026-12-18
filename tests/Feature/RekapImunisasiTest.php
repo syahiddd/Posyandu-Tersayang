@@ -228,6 +228,7 @@ test('indikator SDGs 3.b.1* menghitung cakupan DPT3, Campak2, dan PCV2 per kelom
     imunisasi($busui, 'DPT-HB-Hib 3', '2026-05-10');
 
     rekap()->assertInertia(fn ($page) => $page
+        ->has('baris', 6)
         ->has('indikatorSdg', 4)
         ->where('indikatorSdg.0', [
             'kunci' => 'dpt3',

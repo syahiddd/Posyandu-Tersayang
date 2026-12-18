@@ -127,6 +127,37 @@ function beri(Anak $anak, JenisLayanan $jenis, string $detail, string $tanggal, 
     ]);
 }
 
+test('rekap SKDN dan Rekap Imunisasi tidak menghitung data busui sebagai balita sasaran', function () {
+    Carbon::setTestNow(CarbonImmutable::parse('2026-11-11 09:00'));
+    masuk_posyandu(User::factory()->create());
+
+    $balita = Anak::factory()->create(['nama' => 'Balita Satu', 'tanggal_lahir' => '2025-01-10']);
+    $busui = Anak::factory()->create([
+        'nama' => 'Busui Satu',
+        'kategori' => 'busui',
+        'tanggal_lahir' => '2025-01-10',
+    ]);
+
+    foreach ([$balita, $busui] as $anak) {
+        Layanan::factory()->for($anak)->create([
+            'jenis' => JenisLayanan::Imunisasi,
+            'detail' => 'BCG',
+            'tanggal' => '2026-02-10',
+            'sumber' => SumberData::Posyandu,
+        ]);
+    }
+
+    $this->get(route('data-posyandu', ['bulan' => '2026-11']))->assertOk()->assertInertia(fn ($page) => $page
+        ->where('rekap.s', 1));
+
+    $this->get(route('rekap-imunisasi'))->assertOk()->assertInertia(fn ($page) => $page
+        ->has('baris', 1)
+        ->where('baris.0.nama', 'Balita Satu')
+        ->where('cakupan.1.jumlah', 1));
+
+    Carbon::setTestNow();
+});
+
 test('rekap SKDN bulanan dan jumlah layanan (FR-61, FR-62)', function () {
     Carbon::setTestNow(CarbonImmutable::parse('2026-11-11 09:00'));
     masuk_posyandu(User::factory()->create());

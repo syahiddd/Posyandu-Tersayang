@@ -169,6 +169,21 @@ test('hanya balita 0-59 bulan yang terdaftar sampai akhir bulan yang dihitung', 
         ->and($hasil['stunting'])->toBe(1);
 });
 
+test('data busui tidak dihitung sebagai balita sasaran', function () {
+    $balita = balita_stunting();
+    ukur_tb($balita, '2026-10-05', -2.5);
+
+    $busui = balita_stunting(['kategori' => 'busui']);
+    ukur_tb($busui, '2026-10-05', -3.5);
+
+    $hasil = (new IndikasiStunting(CarbonImmutable::parse('2026-10-01')))->hitung();
+
+    expect($hasil['totalBalita'])->toBe(1)
+        ->and($hasil['diukur'])->toBe(1)
+        ->and($hasil['stunting'])->toBe(1)
+        ->and($hasil['sangatPendek'])->toBe(0);
+});
+
 test('tanpa balita terukur persentase kosong', function () {
     $hasil = (new IndikasiStunting(CarbonImmutable::parse('2026-10-01')))->hitung();
 
