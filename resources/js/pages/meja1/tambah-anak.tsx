@@ -20,7 +20,6 @@ import type { RingkasanAnak } from '@/types';
 
 type Props = {
     hariIni: string;
-    daftarDusun: string[];
     anakSamaNik: RingkasanAnak | null;
     kemiripan: RingkasanAnak[];
 };
@@ -52,7 +51,6 @@ const ISIAN_UKUR = [
  */
 export default function TambahAnak({
     hariIni,
-    daftarDusun,
     anakSamaNik,
     kemiripan,
 }: Props) {
@@ -196,7 +194,6 @@ export default function TambahAnak({
                         ubah={(nama, nilai) => setData(nama, nilai)}
                         galat={errors}
                         hariIni={hariIni}
-                        daftarDusun={daftarDusun}
                     />
 
                     <details
