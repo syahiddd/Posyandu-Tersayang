@@ -1,22 +1,29 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * RW memakai kode wilayah desa (mis. 1A, 1B, 2A), bukan angka saja,
-     * sehingga kolom diubah menjadi teks pendek.
-     */
     public function up(): void
     {
-        DB::statement('ALTER TABLE anak MODIFY rw VARCHAR(10) NULL');
+        Schema::table('anak', function (Blueprint $table) {
+            $table->string('rw', 10)->nullable()->change();
+        });
     }
 
     public function down(): void
     {
-        DB::table('anak')->whereRaw("rw NOT REGEXP '^[0-9]+$'")->update(['rw' => null]);
-        DB::statement('ALTER TABLE anak MODIFY rw SMALLINT UNSIGNED NULL');
+        foreach (DB::table('anak')->whereNotNull('rw')->select('id', 'rw')->cursor() as $anak) {
+            if (! ctype_digit((string) $anak->rw) || (int) $anak->rw > 65535) {
+                DB::table('anak')->where('id', $anak->id)->update(['rw' => null]);
+            }
+        }
+
+        Schema::table('anak', function (Blueprint $table) {
+            $table->unsignedSmallInteger('rw')->nullable()->change();
+        });
     }
 };

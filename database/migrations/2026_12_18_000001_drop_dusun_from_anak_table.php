@@ -6,9 +6,12 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /** Isian dusun dihapus dari formulir dan penyaring. */
     public function up(): void
     {
+        Schema::table('anak', function (Blueprint $table) {
+            $table->dropIndex('anak_dusun_index');
+        });
+
         Schema::table('anak', function (Blueprint $table) {
             $table->dropColumn('dusun');
         });

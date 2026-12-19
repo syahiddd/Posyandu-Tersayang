@@ -14,11 +14,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        DB::statement('ALTER TABLE pengukuran MODIFY bb DECIMAL(5,2) NULL');
-        DB::statement('ALTER TABLE pengukuran MODIFY pb_tb DECIMAL(5,2) NULL');
-        DB::statement('ALTER TABLE pengukuran MODIFY lila DECIMAL(5,2) NULL');
-        DB::statement('ALTER TABLE pengukuran MODIFY lk DECIMAL(5,2) NULL');
-        DB::statement('ALTER TABLE pengukuran MODIFY imt DECIMAL(5,2) NULL');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE pengukuran MODIFY bb DECIMAL(5,2) NULL');
+            DB::statement('ALTER TABLE pengukuran MODIFY pb_tb DECIMAL(5,2) NULL');
+            DB::statement('ALTER TABLE pengukuran MODIFY lila DECIMAL(5,2) NULL');
+            DB::statement('ALTER TABLE pengukuran MODIFY lk DECIMAL(5,2) NULL');
+            DB::statement('ALTER TABLE pengukuran MODIFY imt DECIMAL(5,2) NULL');
+        }
 
         Schema::table('pengukuran', function (Blueprint $table) {
             $table->decimal('bb_ibu', 5, 2)->nullable()->after('lk');
@@ -41,10 +43,12 @@ return new class extends Migration
             $table->dropColumn(['bb_ibu', 'tb_ibu']);
         });
 
-        DB::statement('ALTER TABLE pengukuran MODIFY bb DECIMAL(4,1) NULL');
-        DB::statement('ALTER TABLE pengukuran MODIFY pb_tb DECIMAL(4,1) NULL');
-        DB::statement('ALTER TABLE pengukuran MODIFY lila DECIMAL(4,1) NULL');
-        DB::statement('ALTER TABLE pengukuran MODIFY lk DECIMAL(4,1) NULL');
-        DB::statement('ALTER TABLE pengukuran MODIFY imt DECIMAL(4,1) NULL');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE pengukuran MODIFY bb DECIMAL(4,1) NULL');
+            DB::statement('ALTER TABLE pengukuran MODIFY pb_tb DECIMAL(4,1) NULL');
+            DB::statement('ALTER TABLE pengukuran MODIFY lila DECIMAL(4,1) NULL');
+            DB::statement('ALTER TABLE pengukuran MODIFY lk DECIMAL(4,1) NULL');
+            DB::statement('ALTER TABLE pengukuran MODIFY imt DECIMAL(4,1) NULL');
+        }
     }
 };
