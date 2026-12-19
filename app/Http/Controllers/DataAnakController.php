@@ -44,6 +44,7 @@ class DataAnakController extends Controller
         $penyaring = $this->penyaring($request);
 
         return Inertia::render('data-anak/daftar', [
+            'bolehImpor' => $request->user()?->isKetua() ?? false,
             'penyaring' => $penyaring,
             'statistik' => fn () => StatistikDataAnak::semua(),
             'jumlah' => fn () => $this->query($penyaring)->count(),

@@ -17,6 +17,7 @@ import { IsianTeks } from '@/components/dasar/isian-teks';
 import { KartuHasilAnak } from '@/components/dasar/kartu-hasil-anak';
 import { PilihanTarik } from '@/components/dasar/pilihan-tarik';
 import { Tombol, TombolTautan } from '@/components/dasar/tombol';
+import { ImporAntropometri } from '@/components/impor-antropometri';
 import { TombolUnduhCsv } from '@/components/tombol-unduh-csv';
 import { usePintasanCari } from '@/hooks/use-pintasan-cari';
 import { dataAnak, meja } from '@/routes';
@@ -29,6 +30,7 @@ import type {
 } from '@/types';
 
 type Props = {
+    bolehImpor: boolean;
     penyaring: PenyaringDataAnak;
     statistik: StatistikAnak;
     jumlah: number;
@@ -59,6 +61,7 @@ function parameter(penyaring: PenyaringDataAnak) {
  * produk.
  */
 export default function DaftarDataAnak({
+    bolehImpor,
     penyaring,
     statistik,
     jumlah,
@@ -165,6 +168,8 @@ export default function DaftarDataAnak({
                         </span>
                     </div>
                 </header>
+
+                {bolehImpor && <ImporAntropometri />}
 
                 {adaAnak && (
                     <section aria-labelledby="judul-statistik">

@@ -7,6 +7,7 @@ use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\DataAnakController;
 use App\Http\Controllers\DataPosyanduController;
 use App\Http\Controllers\GantiSandiController;
+use App\Http\Controllers\ImporAntropometriController;
 use App\Http\Controllers\IndikasiStuntingController;
 use App\Http\Controllers\KunjunganController;
 use App\Http\Controllers\Meja1Controller;
@@ -85,6 +86,7 @@ Route::middleware('auth')->group(function () {
 
         // S14–S16 Data Anak (PRD 4.9, FR-50 sampai FR-54).
         Route::get('data-anak', [DataAnakController::class, 'index'])->name('data-anak');
+        Route::post('data-anak/impor-antropometri', ImporAntropometriController::class)->name('data-anak.impor-antropometri');
         Route::get('data-anak/unduh', [DataAnakController::class, 'unduh'])->name('data-anak.unduh');
         Route::get('data-anak/terhapus', [DataAnakController::class, 'terhapus'])->name('data-anak.terhapus');
         Route::post('data-anak/terhapus/pulihkan', [DataAnakController::class, 'pulihkanMassal'])
