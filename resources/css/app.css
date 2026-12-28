@@ -226,6 +226,40 @@
     }
 }
 
+@layer components {
+    .latar-masuk {
+        background-color: var(--color-brand-50);
+        background-image:
+            radial-gradient(
+                ellipse at 12% 12%,
+                var(--color-brand-300),
+                transparent 56%
+            ),
+            radial-gradient(
+                ellipse at 94% 80%,
+                var(--color-boy-100),
+                transparent 58%
+            ),
+            radial-gradient(
+                ellipse at 18% 100%,
+                var(--color-status-waspada-latar),
+                transparent 54%
+            ),
+            linear-gradient(
+                145deg,
+                var(--color-brand-100),
+                var(--color-brand-50)
+            );
+    }
+
+    .kartu-masuk {
+        box-shadow:
+            0 0 3rem color-mix(in srgb, var(--color-white) 85%, transparent),
+            0 0 5rem color-mix(in srgb, var(--color-brand-300) 65%, transparent),
+            var(--shadow-2);
+    }
+}
+
 @layer utilities {
     /* Nama Posyandu di hero memakai aksen tulisan tangan seperti acuan. */
     .font-brand-script {
