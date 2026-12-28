@@ -51,20 +51,20 @@ export default function Masuk() {
     return (
         <>
             <Head title="Masuk" />
-            <main className="latar-masuk grid min-h-dvh place-items-center px-4 py-5 tablet:py-7">
-                <div className="kartu-masuk flex w-full max-w-[26rem] flex-col rounded-lg border border-white bg-white/95 p-4 tablet:p-6">
-                    {/* Ilustrasi kartun ringan di awal layar: menyapa kader
-                        dengan warna blush yang senada dengan logo. */}
-                    <img
-                        src="/images/login-bayi.svg"
-                        alt=""
-                        aria-hidden="true"
-                        width={640}
-                        height={220}
-                        fetchPriority="high"
-                        decoding="async"
-                        className="mb-5 block w-full rounded-md select-none tablet:mb-6"
-                    />
+            <main className="latar-masuk grid min-h-dvh place-items-center px-4 py-5 tablet:py-6">
+                <div className="kartu-masuk flex w-full max-w-[27rem] flex-col rounded-lg border p-4 tablet:p-5">
+                    <div className="ilustrasi-masuk mb-5 grid h-40 place-items-center overflow-hidden rounded-md tablet:h-44">
+                        {/* Pinterest, pin 390265123982933746. */}
+                        <img
+                            src="/images/login-bayi.jpg"
+                            alt=""
+                            width={736}
+                            height={785}
+                            fetchPriority="high"
+                            decoding="async"
+                            className="h-full w-auto max-h-36 object-contain select-none mix-blend-multiply tablet:max-h-40"
+                        />
+                    </div>
                     <header className="flex items-center gap-4">
                         <img
                             src="/images/logo-posyandu-tersayang.svg"
@@ -73,7 +73,7 @@ export default function Masuk() {
                             width={80}
                             height={80}
                             decoding="async"
-                            className="size-16 shrink-0 tablet:size-20"
+                            className="size-16 shrink-0"
                         />
                         <div className="min-w-0">
                             <p
@@ -82,11 +82,11 @@ export default function Masuk() {
                             >
                                 Posyandu
                             </p>
-                            <h1 className="mt-1 text-display tracking-tight text-ink-900">
+                            <h1 className="judul-masuk text-brand-900">
                                 <span className="sr-only">Posyandu </span>
                                 Tersayang
                             </h1>
-                            <p className="mt-1 text-kecil text-ink-700">
+                            <p className="mt-1 text-kecil text-brand-800">
                                 Khusus kader posyandu
                             </p>
                         </div>
@@ -95,7 +95,7 @@ export default function Masuk() {
                     <form
                         noValidate
                         onSubmit={kirim}
-                        className="mt-7 mb-6 flex flex-col gap-5 tablet:mt-6"
+                        className="mt-5 mb-5 flex flex-col gap-4"
                     >
                         <IsianTeks
                             ref={refUsername}
@@ -148,9 +148,7 @@ export default function Masuk() {
                         </div>
                     </form>
 
-                    {/* Bantuan tetap, bukan status: kotak info tanpa garis kiri
-                    seperti Gambar 3; di dalam kartu cukup garis pemisah. */}
-                    <p className="mt-auto rounded-md bg-status-info-latar px-4 py-3 text-status-info-teks tablet:rounded-none tablet:border-t tablet:border-ink-200 tablet:bg-transparent tablet:px-0 tablet:pt-5 tablet:pb-0">
+                    <p className="rounded-md bg-brand-200/55 px-4 py-3 text-kecil text-brand-900">
                         Akun dibuat oleh Ketua Kader. Lupa kata sandi? Minta
                         Ketua Kader mengatur ulang.
                     </p>
