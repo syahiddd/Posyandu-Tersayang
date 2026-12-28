@@ -6,22 +6,29 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
-export default defineConfig({
-    plugins: lazyPlugins(() => [
-        laravel({
-            input: ['resources/css/app.css', 'resources/js/app.tsx'],
-            refresh: true,
-        }),
-        inertia(),
-        react(),
-        babel({
-            presets: [reactCompilerPreset()],
-        }),
-        tailwindcss(),
-        wayfinder({
-            formVariants: true,
-        }),
-    ]),
+export default defineConfig(({ command, mode }) => ({
+    plugins: lazyPlugins(() => {
+        // Vitest memakai mode serve tanpa menjalankan HMR Laravel.
+        if (command === 'serve' && mode === 'test') {
+            return [react()];
+        }
+
+        return [
+            laravel({
+                input: ['resources/css/app.css', 'resources/js/app.tsx'],
+                refresh: true,
+            }),
+            inertia(),
+            react(),
+            babel({
+                presets: [reactCompilerPreset()],
+            }),
+            tailwindcss(),
+            wayfinder({
+                formVariants: true,
+            }),
+        ];
+    }),
     server: {
         watch: {
             ignored: [
@@ -73,4 +80,4 @@ export default defineConfig({
             stylesheet: 'resources/css/app.css',
         },
     },
-});
+}));
