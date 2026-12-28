@@ -62,7 +62,7 @@ export default function Masuk() {
                             height={785}
                             fetchPriority="high"
                             decoding="async"
-                            className="h-full w-auto max-h-36 object-contain select-none mix-blend-multiply tablet:max-h-40"
+                            className="h-full max-h-36 w-auto object-contain mix-blend-multiply select-none tablet:max-h-40"
                         />
                     </div>
                     <header className="flex items-center gap-4">
