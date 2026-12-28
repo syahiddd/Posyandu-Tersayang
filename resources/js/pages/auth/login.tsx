@@ -51,10 +51,8 @@ export default function Masuk() {
     return (
         <>
             <Head title="Masuk" />
-            {/* Ponsel: mengalir dari atas dengan bantuan menempel di bawah.
-                Tablet ke atas: satu kartu di tengah (DESIGN 3.6). */}
-            <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-7 pb-4 tablet:max-w-[26rem] tablet:justify-center tablet:py-7">
-                <div className="flex flex-1 flex-col tablet:flex-none tablet:rounded-lg tablet:border tablet:border-ink-200 tablet:bg-white tablet:p-6 tablet:shadow-1">
+            <main className="latar-masuk grid min-h-dvh place-items-center px-4 py-5 tablet:py-7">
+                <div className="kartu-masuk flex w-full max-w-[26rem] flex-col rounded-lg border border-white bg-white/95 p-4 tablet:p-6">
                     {/* Ilustrasi kartun ringan di awal layar: menyapa kader
                         dengan warna blush yang senada dengan logo. */}
                     <img
@@ -65,7 +63,7 @@ export default function Masuk() {
                         height={220}
                         fetchPriority="high"
                         decoding="async"
-                        className="mb-5 block w-full select-none tablet:mb-6"
+                        className="mb-5 block w-full rounded-md select-none tablet:mb-6"
                     />
                     <header className="flex items-center gap-4">
                         <img
