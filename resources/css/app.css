@@ -228,35 +228,49 @@
 
 @layer components {
     .latar-masuk {
-        background-color: var(--color-brand-50);
+        background-color: #663c85;
         background-image:
             radial-gradient(
-                ellipse at 12% 12%,
-                var(--color-brand-300),
-                transparent 56%
+                ellipse at 16% 14%,
+                #ffd0bc,
+                #ed91b7 23%,
+                transparent 57%
             ),
             radial-gradient(
-                ellipse at 94% 80%,
-                var(--color-boy-100),
+                ellipse at 92% 86%,
+                #d9b4ff,
+                #a47cde 23%,
+                transparent 57%
+            ),
+            radial-gradient(
+                ellipse at 50% 42%,
+                #f7b9e0 4%,
                 transparent 58%
             ),
-            radial-gradient(
-                ellipse at 18% 100%,
-                var(--color-status-waspada-latar),
-                transparent 54%
-            ),
-            linear-gradient(
-                145deg,
-                var(--color-brand-100),
-                var(--color-brand-50)
-            );
+            linear-gradient(145deg, #784a9a, #713b83 52%, #44245f);
     }
 
     .kartu-masuk {
+        border-color: #ffe5f3;
+        background: linear-gradient(155deg, #ffe8f1, #efdbf7);
         box-shadow:
-            0 0 3rem color-mix(in srgb, var(--color-white) 85%, transparent),
-            0 0 5rem color-mix(in srgb, var(--color-brand-300) 65%, transparent),
-            var(--shadow-2);
+            0 0 2.5rem #ffd8eecc,
+            0 0 6rem #efa7f2b3,
+            0 1.5rem 3.5rem #48225c55;
+    }
+
+    .ilustrasi-masuk {
+        isolation: isolate;
+        background: radial-gradient(ellipse, #fff6e5 12%, #ffc7df 55%, #eab3ef);
+        box-shadow: inset 0 0 0 1px #a34b7626;
+    }
+
+    .judul-masuk {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(1.75rem, 6vw, 2.35rem);
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 1.05;
     }
 }
 
