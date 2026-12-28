@@ -42,3 +42,6 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+# Gambar sementara dari pemindaian dan potongan dokumen.
+/tmp/**/*.png
