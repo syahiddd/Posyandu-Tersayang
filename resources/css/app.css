@@ -242,11 +242,7 @@
                 #a47cde 23%,
                 transparent 57%
             ),
-            radial-gradient(
-                ellipse at 50% 42%,
-                #f7b9e0 4%,
-                transparent 58%
-            ),
+            radial-gradient(ellipse at 50% 42%, #f7b9e0 4%, transparent 58%),
             linear-gradient(145deg, #784a9a, #713b83 52%, #44245f);
     }
 
