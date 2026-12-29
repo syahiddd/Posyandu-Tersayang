@@ -1,4 +1,4 @@
-# Sistem Informasi Posyandu Lima Meja
+# Sistem Informasi Posyandu Tersayang
 
 Aplikasi web untuk kader posyandu balita dengan antrean realtime lima meja. Pendaftaran, pengukuran, pendataan, Data Anak, Rekapitulasi Imunisasi, dan Data Posyandu (SKDN) sudah tersedia. Formulir pelayanan Meja 4 dan penyuluhan Meja 5 masih berupa layar sementara.
 
