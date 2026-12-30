@@ -50,13 +50,20 @@ export default function Beranda({ tanggal, ringkasan, antrean }: Props) {
             <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 desktop:gap-6">
                 <section
                     aria-labelledby="judul-beranda"
-                    className="relative isolate grid overflow-hidden rounded-[1.75rem] border border-[#a96a9b] bg-linear-to-br from-[#562e54] via-[#3b203e] to-[#644078] p-2.5 shadow-[0_18px_42px_-20px_#613364b3,0_0_30px_#e5b4df80] panel:grid-cols-[1.05fr_1fr] panel:p-3"
+                    className="relative isolate overflow-hidden rounded-[1.75rem] border border-[#a96a9b] bg-[#3b203e] shadow-[0_18px_42px_-20px_#613364b3,0_0_30px_#e5b4df80]"
                 >
+                    <img
+                        src="/images/beranda-bayi.jpg"
+                        alt=""
+                        width={1060}
+                        height={440}
+                        className="absolute inset-0 -z-20 size-full object-cover object-[60%_40%] brightness-110 contrast-105 panel:object-[50%_44%]"
+                    />
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_0%_0%,#c879ac65,transparent_55%),radial-gradient(ellipse_at_90%_100%,#b48dde70,transparent_56%)]"
+                        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-[#321731] via-[#452342]/85 via-45% to-[#643650]/15 panel:bg-linear-to-r panel:from-[#321731]/98 panel:via-[#452342]/80 panel:via-47% panel:to-[#643650]/10"
                     />
-                    <div className="flex min-w-0 flex-col justify-center gap-5 px-4 py-5 panel:min-h-[300px] panel:p-6 desktop:p-8">
+                    <div className="flex min-h-[320px] min-w-0 flex-col justify-end gap-5 px-5 pt-24 pb-6 panel:max-w-[70%] panel:justify-center panel:p-8 desktop:p-10">
                         <div>
                             <p className="text-label-seksi text-[#ffe3f1] uppercase">
                                 Selamat datang, {namaKader}
@@ -90,19 +97,6 @@ export default function Beranda({ tanggal, ringkasan, antrean }: Props) {
                                 </span>
                             )}
                         </div>
-                    </div>
-                    <div className="relative aspect-[2/1] overflow-hidden rounded-[1.16rem] border border-white/40 bg-[#c993b1] panel:aspect-auto">
-                        <img
-                            src="/images/beranda-bayi.jpg"
-                            alt=""
-                            width={1060}
-                            height={440}
-                            className="absolute inset-0 size-full object-cover object-[50%_42%] brightness-110 contrast-105"
-                        />
-                        <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#4c2440]/30 via-transparent to-[#ffe1cf]/20"
-                        />
                     </div>
                 </section>
 
