@@ -47,43 +47,27 @@ export default function Beranda({ tanggal, ringkasan, antrean }: Props) {
     return (
         <>
             <Head title="Beranda" />
-            <div className="flex flex-1 flex-col gap-5 desktop:max-w-4xl">
+            <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 desktop:gap-6">
                 <section
                     aria-labelledby="judul-beranda"
-                    className="relative isolate overflow-hidden rounded-lg bg-brand-900 shadow-2"
+                    className="relative isolate grid overflow-hidden rounded-[1.75rem] border border-[#a96a9b] bg-linear-to-br from-[#562e54] via-[#3b203e] to-[#644078] p-2.5 shadow-[0_18px_42px_-20px_#613364b3,0_0_30px_#e5b4df80] panel:grid-cols-[1.05fr_1fr] panel:p-3"
                 >
-                    <img
-                        src="/images/beranda-bayi.jpg"
-                        alt=""
-                        aria-hidden="true"
-                        className="absolute inset-0 size-full object-cover object-center"
-                    />
                     <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-linear-to-r from-[#3e2039]/95 via-[#552d60]/85 to-[#825394]/30"
+                        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_0%_0%,#c879ac65,transparent_55%),radial-gradient(ellipse_at_90%_100%,#b48dde70,transparent_56%)]"
                     />
-                    <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-brand-900/40 via-transparent to-white/10"
-                    />
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -right-4 -bottom-8 text-white/10"
-                    >
-                        <Baby className="size-36" strokeWidth={1.2} />
-                    </div>
-                    <div className="relative flex min-h-[204px] flex-col justify-between gap-5 p-5 tablet:min-h-[220px] tablet:p-6">
+                    <div className="flex min-w-0 flex-col justify-center gap-5 px-4 py-5 panel:min-h-[300px] panel:p-6 desktop:p-8">
                         <div>
-                            <p className="text-label-seksi font-bold tracking-[0.16em] text-white/80 uppercase">
+                            <p className="text-label-seksi text-[#ffe3f1] uppercase">
                                 Selamat datang, {namaKader}
                             </p>
                             <h1
                                 id="judul-beranda"
-                                className="font-judul-beranda mt-2 max-w-[22ch] text-white"
+                                className="font-judul-beranda mt-3 max-w-[19ch] [overflow-wrap:anywhere] text-[#fff5ef]"
                             >
                                 {posyandu}
                             </h1>
-                            <p className="mt-2 max-w-md text-kecil text-white/90">
+                            <p className="mt-3 max-w-[34ch] text-kecil text-[#fbe6f3]">
                                 Mendampingi ibu dan anak untuk tumbuh sehat
                                 bersama.
                             </p>
@@ -107,11 +91,24 @@ export default function Beranda({ tanggal, ringkasan, antrean }: Props) {
                             )}
                         </div>
                     </div>
+                    <div className="relative aspect-[2/1] overflow-hidden rounded-[1.16rem] border border-white/40 bg-[#c993b1] panel:aspect-auto">
+                        <img
+                            src="/images/beranda-bayi.jpg"
+                            alt=""
+                            width={1060}
+                            height={440}
+                            className="absolute inset-0 size-full object-cover object-[50%_42%] brightness-110 contrast-105"
+                        />
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#4c2440]/30 via-transparent to-[#ffe1cf]/20"
+                        />
+                    </div>
                 </section>
 
                 <dl
                     aria-label="Identitas kader dan posyandu"
-                    className="grid grid-cols-1 divide-y divide-ink-100 rounded-lg border border-ink-200 bg-white px-3 py-1 shadow-1 tablet:grid-cols-3 tablet:divide-x tablet:divide-y-0 tablet:py-3"
+                    className="grid grid-cols-1 divide-y divide-brand-100 rounded-lg border border-brand-200 bg-linear-to-r from-[#fff5f8] via-white to-[#f9f0ff] px-3 py-1 shadow-1 tablet:grid-cols-3 tablet:divide-x tablet:divide-y-0 tablet:py-3"
                 >
                     <BarisIdentitas
                         label={labelKader}
