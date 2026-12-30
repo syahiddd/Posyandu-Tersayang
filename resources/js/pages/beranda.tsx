@@ -17,6 +17,7 @@ import type { LucideIcon } from 'lucide-react';
 import { ChipStatus } from '@/components/dasar/chip-status';
 import { KakiTombol } from '@/components/dasar/kaki-tombol';
 import { TombolTautan } from '@/components/dasar/tombol';
+import { TombolPasangAplikasi } from '@/components/dasar/tombol-pasang-aplikasi';
 import { useAntreanRealtime } from '@/hooks/use-antrean-realtime';
 import { dataPosyandu, meja, panduanKia, pilihMeja } from '@/routes';
 import type { AntreanMeja } from '@/types';
@@ -124,6 +125,8 @@ export default function Beranda({ tanggal, ringkasan, antrean }: Props) {
                         ikon={MapPin}
                     />
                 </dl>
+
+                <TombolPasangAplikasi />
 
                 <section aria-labelledby="judul-pintasan">
                     <div className="mb-3 flex items-end justify-between gap-3">
