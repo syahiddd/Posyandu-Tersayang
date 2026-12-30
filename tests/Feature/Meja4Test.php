@@ -116,6 +116,7 @@ test('imunisasi di luar batas umur Buku KIA tidak ditawarkan (PRD 6.1)', functio
 });
 
 test('JE khusus daerah endemis ditawarkan tanpa centang bawaan', function () {
+    $this->travelTo(today()->setDate(2026, 12, 10));
     $k = buka_di_meja4(10, array_diff(dosis_sampai_12_bulan(), ['JE', 'PCV 3']));
 
     $this->get(route('kunjungan.layar', $k))->assertInertia(fn ($page) => $page
