@@ -60,7 +60,7 @@ export default function Beranda({ tanggal, ringkasan, antrean }: Props) {
                     />
                     <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-r from-brand-900/95 via-brand-900/70 to-brand-900/20"
+                        className="absolute inset-0 bg-linear-to-r from-[#3e2039]/95 via-[#552d60]/85 to-[#825394]/30"
                     />
                     <div
                         aria-hidden="true"
@@ -79,7 +79,7 @@ export default function Beranda({ tanggal, ringkasan, antrean }: Props) {
                             </p>
                             <h1
                                 id="judul-beranda"
-                                className="font-brand-script mt-2 max-w-[22ch] text-white"
+                                className="font-judul-beranda mt-2 max-w-[22ch] text-white"
                             >
                                 {posyandu}
                             </h1>
