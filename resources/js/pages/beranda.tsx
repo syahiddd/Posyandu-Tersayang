@@ -53,20 +53,20 @@ export default function Beranda({ tanggal, ringkasan, antrean }: Props) {
                     aria-labelledby="judul-beranda"
                     className="relative isolate overflow-hidden rounded-[1.75rem] border border-[#a96a9b] bg-[#3b203e] shadow-[0_18px_42px_-20px_#613364b3,0_0_30px_#e5b4df80]"
                 >
-                    <div className="relative aspect-video panel:absolute panel:inset-0 panel:-z-10 panel:aspect-auto">
+                    <div className="absolute inset-0 -z-10">
                         <img
                             src="/images/beranda-bayi.jpg"
                             alt=""
                             width={1060}
                             height={440}
-                            className="absolute inset-0 size-full object-cover object-[50%_44%] brightness-125 contrast-105 panel:brightness-110"
+                            className="absolute inset-0 size-full object-cover object-[67%_42%] brightness-125 contrast-105 panel:object-[50%_44%] panel:brightness-110"
                         />
                         <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-[#3b203e] to-transparent panel:inset-0 panel:h-auto panel:bg-linear-to-r panel:from-[#321731]/98 panel:via-[#452342]/80 panel:via-47% panel:to-[#643650]/10"
+                            className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#321731]/98 via-[#452342]/88 via-48% to-[#643650]/10 panel:bg-linear-to-r panel:via-[#452342]/80 panel:via-47%"
                         />
                     </div>
-                    <div className="flex min-w-0 flex-col gap-5 px-5 pt-2 pb-6 panel:min-h-[320px] panel:max-w-[70%] panel:justify-center panel:p-8 desktop:p-10">
+                    <div className="flex min-h-[320px] min-w-0 flex-col justify-end gap-5 px-5 pt-28 pb-6 panel:max-w-[70%] panel:justify-center panel:p-8 desktop:p-10">
                         <div>
                             <p className="text-label-seksi text-[#ffe3f1] uppercase">
                                 Selamat datang, {namaKader}
