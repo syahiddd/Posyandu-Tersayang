@@ -626,17 +626,18 @@ test('Ketua menghapus permanen beberapa anak terhapus sekaligus setelah mengetik
 });
 
 test('model:prune menghapus permanen anak yang terhapus lebih dari 30 hari beserta riwayatnya', function () {
+    $waktuAwal = now();
     $lama = Anak::factory()->create();
     $kunjungan = Kunjungan::factory()->for($lama)->selesai()->create(['tanggal' => today()->subMonths(2)]);
     Pengukuran::factory()->for($lama)->create(['kunjungan_id' => $kunjungan->id]);
     $baru = Anak::factory()->create();
     $aktif = Anak::factory()->create();
 
-    Carbon::setTestNow(now()->subDays(31));
+    Carbon::setTestNow($waktuAwal->copy()->subDays(31));
     $lama->delete();
-    Carbon::setTestNow(now()->addDays(2));
+    Carbon::setTestNow($waktuAwal->copy()->subDays(29));
     $baru->delete();
-    Carbon::setTestNow();
+    Carbon::setTestNow($waktuAwal);
 
     $this->artisan('model:prune', ['--model' => [Anak::class]])->assertSuccessful();
 
