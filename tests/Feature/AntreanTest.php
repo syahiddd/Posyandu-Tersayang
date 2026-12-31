@@ -104,6 +104,7 @@ test('membuka anak menguncinya untuk satu kader (PRD 3.3)', function () {
 });
 
 test('kunci lepas otomatis setelah 10 menit sehingga kader lain dapat mengambil alih', function () {
+    $this->travelTo(today()->setTime(12, 0));
     $kunjungan = Kunjungan::factory()->diMeja(Meja::Pengukuran)->create();
     kader();
     $this->post(route('kunjungan.buka', $kunjungan));
