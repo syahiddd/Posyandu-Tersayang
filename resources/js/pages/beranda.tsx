@@ -53,18 +53,20 @@ export default function Beranda({ tanggal, ringkasan, antrean }: Props) {
                     aria-labelledby="judul-beranda"
                     className="relative isolate overflow-hidden rounded-[1.75rem] border border-[#a96a9b] bg-[#3b203e] shadow-[0_18px_42px_-20px_#613364b3,0_0_30px_#e5b4df80]"
                 >
-                    <img
-                        src="/images/beranda-bayi.jpg"
-                        alt=""
-                        width={1060}
-                        height={440}
-                        className="absolute inset-0 -z-20 size-full object-cover object-[60%_40%] brightness-110 contrast-105 panel:object-[50%_44%]"
-                    />
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-[#321731] via-[#452342]/85 via-45% to-[#643650]/15 panel:bg-linear-to-r panel:from-[#321731]/98 panel:via-[#452342]/80 panel:via-47% panel:to-[#643650]/10"
-                    />
-                    <div className="flex min-h-[320px] min-w-0 flex-col justify-end gap-5 px-5 pt-24 pb-6 panel:max-w-[70%] panel:justify-center panel:p-8 desktop:p-10">
+                    <div className="relative aspect-video panel:absolute panel:inset-0 panel:-z-10 panel:aspect-auto">
+                        <img
+                            src="/images/beranda-bayi.jpg"
+                            alt=""
+                            width={1060}
+                            height={440}
+                            className="absolute inset-0 size-full object-cover object-[50%_44%] brightness-125 contrast-105 panel:brightness-110"
+                        />
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-[#3b203e] to-transparent panel:inset-0 panel:h-auto panel:bg-linear-to-r panel:from-[#321731]/98 panel:via-[#452342]/80 panel:via-47% panel:to-[#643650]/10"
+                        />
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-5 px-5 pt-2 pb-6 panel:min-h-[320px] panel:max-w-[70%] panel:justify-center panel:p-8 desktop:p-10">
                         <div>
                             <p className="text-label-seksi text-[#ffe3f1] uppercase">
                                 Selamat datang, {namaKader}
@@ -101,6 +103,8 @@ export default function Beranda({ tanggal, ringkasan, antrean }: Props) {
                     </div>
                 </section>
 
+                <TombolPasangAplikasi />
+
                 <dl
                     aria-label="Identitas kader dan posyandu"
                     className="grid grid-cols-1 divide-y divide-brand-100 rounded-lg border border-brand-200 bg-linear-to-r from-[#fff5f8] via-white to-[#f9f0ff] px-3 py-1 shadow-1 tablet:grid-cols-3 tablet:divide-x tablet:divide-y-0 tablet:py-3"
@@ -125,8 +129,6 @@ export default function Beranda({ tanggal, ringkasan, antrean }: Props) {
                         ikon={MapPin}
                     />
                 </dl>
-
-                <TombolPasangAplikasi />
 
                 <section aria-labelledby="judul-pintasan">
                     <div className="mb-3 flex items-end justify-between gap-3">
