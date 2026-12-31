@@ -6,6 +6,10 @@ interface PromptPemasangan extends Event {
     prompt(): Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+interface NavigatorPemasangan extends Navigator {
+    install?: () => Promise<unknown>;
+}
+
 let promptPemasangan: PromptPemasangan | undefined;
 
 if (typeof window !== 'undefined') {
@@ -26,8 +30,9 @@ export function TombolPasangAplikasi() {
 
     async function pasang() {
         const prompt = promptPemasangan;
+        const browser: NavigatorPemasangan = navigator;
 
-        if (!prompt) {
+        if (!prompt && !browser.install) {
             setPetunjukTerbuka(!petunjukTerbuka);
 
             return;
@@ -38,10 +43,19 @@ export function TombolPasangAplikasi() {
         setSedangMemasang(true);
 
         try {
-            const { outcome } = await prompt.prompt();
-            setTerpasang(outcome === 'accepted');
-        } catch {
-            setPetunjukTerbuka(true);
+            if (prompt) {
+                const { outcome } = await prompt.prompt();
+                setTerpasang(outcome === 'accepted');
+            } else if (browser.install) {
+                await browser.install();
+                setTerpasang(true);
+            }
+        } catch (galat) {
+            if (
+                !(galat instanceof DOMException && galat.name === 'AbortError')
+            ) {
+                setPetunjukTerbuka(true);
+            }
         } finally {
             setSedangMemasang(false);
         }
@@ -50,7 +64,7 @@ export function TombolPasangAplikasi() {
     if (terpasang) {
         return (
             <p role="status" className="text-kecil font-bold text-brand-800">
-                Aplikasi telah dipasang.
+                Aplikasi siap dibuka.
             </p>
         );
     }
