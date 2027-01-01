@@ -14,7 +14,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Banner } from '@/components/dasar/banner';
 import { Seksi } from '@/components/dasar/seksi';
 import { TombolTautan } from '@/components/dasar/tombol';
-import { TombolUnduhCsv } from '@/components/tombol-unduh-csv';
+import { TombolUnduhRekap } from '@/components/tombol-unduh-rekap';
 import { indikasiStunting } from '@/routes';
 import { unduh } from '@/routes/indikasi-stunting';
 
@@ -269,7 +269,7 @@ export default function IndikasiStunting({
                                 berdasarkan tinggi badan menurut umur.
                             </p>
                         </div>
-                        <TombolUnduhCsv
+                        <TombolUnduhRekap
                             url={unduh.url({
                                 query: { tahun: bulan.nilai.slice(0, 4) },
                             })}
