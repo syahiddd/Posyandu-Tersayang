@@ -26,7 +26,7 @@ import type {
 import { PilihanTarik } from '@/components/dasar/pilihan-tarik';
 import { Seksi } from '@/components/dasar/seksi';
 import { Tombol, TombolTautan } from '@/components/dasar/tombol';
-import { TombolUnduhCsv } from '@/components/tombol-unduh-csv';
+import { TombolUnduhRekap } from '@/components/tombol-unduh-rekap';
 import { meja, rekapImunisasi } from '@/routes';
 import { detail } from '@/routes/data-anak';
 import { unduh } from '@/routes/rekap-imunisasi';
@@ -168,7 +168,7 @@ function CakupanKartu({
  * S18 Rekapitulasi Imunisasi (FR-55, FR-56; DESIGN 6.5 dan bab 9):
  * penyaring periode dan jenis vaksin; petak cakupan per vaksin; tabel
  * anak × vaksin yang digulir horizontal di dalam kartunya dengan kolom
- * nama tetap. Riwayat dari Buku KIA diberi label teks (FR-66). Unduh CSV
+ * nama tetap. Riwayat dari Buku KIA diberi label teks (FR-66). Unduh Rekap
  * mengikuti penyaring aktif (FR-58).
  */
 export default function RekapImunisasi({
@@ -228,7 +228,7 @@ export default function RekapImunisasi({
                             </p>
                         </div>
                         {adaAnak && (
-                            <TombolUnduhCsv
+                            <TombolUnduhRekap
                                 url={unduh.url({
                                     query: parameter(penyaring),
                                 })}
