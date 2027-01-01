@@ -83,7 +83,7 @@ export default function UbahProfilPosyandu({ profil }: { profil: DataProfil }) {
                             Ubah profil posyandu
                         </h1>
                         <p className="mt-1 text-kecil text-brand-100">
-                            Data ini tampil di kepala aplikasi dan rekap CSV.
+                            Data ini tampil di kepala aplikasi dan rekap Excel.
                         </p>
                     </div>
                 </header>
