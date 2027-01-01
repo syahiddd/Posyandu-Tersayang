@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Ekspor\BerkasCsv;
+use App\Ekspor\BerkasRekap;
 use App\Models\Posyandu;
 use App\Models\User;
 use App\Rekap\RekapBulanan;
@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * S19 Data Posyandu (PRD 4.11): profil posyandu yang diubah Ketua Kader
  * (FR-59) dan daftar kader dengan nomor HP serta meja yang biasa dipegang
  * (FR-60), serta rekap SKDN dan layanan bulanan (FR-61, FR-62) beserta
- * unduh CSV (FR-63). Ringkasan indikasi stunting (SDGs 2.2.1) memiliki
+ * unduh rekap (FR-63). Ringkasan indikasi stunting (SDGs 2.2.1) memiliki
  * layar sendiri di IndikasiStuntingController.
  */
 class DataPosyanduController extends Controller
@@ -99,7 +99,7 @@ class DataPosyanduController extends Controller
     }
 
     /**
-     * Unduh CSV rekap Data Posyandu sebagai bahan arsip cetak (FR-63, PRD
+     * Unduh rekap Data Posyandu sebagai bahan arsip cetak (FR-63, PRD
      * 7.3): satu baris per bulan, Januari sampai Desember atau sampai bulan
      * berjalan untuk tahun ini. Tahun yang tidak sah memakai tahun berjalan.
      */
@@ -122,8 +122,8 @@ class DataPosyanduController extends Controller
                 $rekap['k'],
                 $rekap['d'],
                 $rekap['n'],
-                $rekap['persenDS'],
-                $rekap['persenND'],
+                BerkasRekap::persen($rekap['persenDS']),
+                BerkasRekap::persen($rekap['persenND']),
                 $rekap['imunisasi'],
                 $rekap['vitaminABiru'],
                 $rekap['vitaminAMerah'],
@@ -131,7 +131,7 @@ class DataPosyanduController extends Controller
             ];
         }
 
-        return BerkasCsv::unduh('data-posyandu', [
+        return BerkasRekap::unduh('data-posyandu', [
             'Bulan', 'S', 'K', 'D', 'N', 'D/S (%)', 'N/D (%)',
             'Imunisasi (dosis)', 'Vitamin A biru', 'Vitamin A merah', 'Obat cacing',
         ], $baris);
