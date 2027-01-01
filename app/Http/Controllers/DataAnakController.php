@@ -7,7 +7,7 @@ use App\Anak\PencarianAnak;
 use App\Anak\StatistikDataAnak;
 use App\Anak\TampilanDetailAnak;
 use App\Antrean\TampilanAnak;
-use App\Ekspor\BerkasCsv;
+use App\Ekspor\BerkasRekap;
 use App\Enums\JenisKelamin;
 use App\Enums\StatusAntrean;
 use App\Gizi\GrafikPertumbuhan;
@@ -67,7 +67,7 @@ class DataAnakController extends Controller
     }
 
     /**
-     * Unduh CSV daftar anak sesuai pencarian dan penyaring aktif (FR-54,
+     * Unduh rekap daftar anak sesuai pencarian dan penyaring aktif (FR-54,
      * PRD 7.3). NIK ditulis lengkap.
      */
     public function unduh(Request $request): StreamedResponse|JsonResponse
@@ -80,14 +80,14 @@ class DataAnakController extends Controller
             return response()->json(['pesan' => 'Tidak ada data untuk penyaring ini.'], 422);
         }
 
-        return BerkasCsv::unduh('data-anak', [
+        return BerkasRekap::unduh('data-anak', [
             'Nama', 'NIK', 'No KK', 'Punya Buku KIA', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Umur (bulan)',
             'Nama Ibu', 'NIK Ibu', 'Nama Ayah', 'NIK Ayah', 'No HP',
             'Alamat', 'RT', 'RW', 'Kunjungan Terakhir',
-        ], $query->cursor()->map(fn (Anak $anak) => [
+        ], $query->withCasts(['kunjungan_terakhir' => 'date'])->cursor()->map(fn (Anak $anak) => [
             $anak->nama,
-            BerkasCsv::teks($anak->nik),
-            BerkasCsv::teks($anak->no_kk),
+            $anak->nik,
+            $anak->no_kk,
             match ($anak->punya_buku_kia) {
                 true => 'Ya',
                 false => 'Tidak',
@@ -95,17 +95,17 @@ class DataAnakController extends Controller
             },
             $anak->jenis_kelamin->label(),
             $anak->tempat_lahir,
-            BerkasCsv::tanggal($anak->tanggal_lahir),
+            $anak->tanggal_lahir,
             Umur::bulanPenuh($anak->tanggal_lahir),
             $anak->nama_ibu,
-            BerkasCsv::teks($anak->nik_ibu),
+            $anak->nik_ibu,
             $anak->nama_ayah,
-            BerkasCsv::teks($anak->nik_ayah),
-            BerkasCsv::teks($anak->no_hp),
+            $anak->nik_ayah,
+            $anak->no_hp,
             $anak->alamat,
             $anak->rt,
             $anak->rw,
-            BerkasCsv::tanggal($anak->getAttribute('kunjungan_terakhir')),
+            $anak->getAttribute('kunjungan_terakhir'),
         ]));
     }
 
@@ -354,7 +354,7 @@ class DataAnakController extends Controller
     }
 
     /**
-     * Query daftar sesuai penyaring; dipakai juga untuk unduh CSV (FR-54).
+     * Query daftar sesuai penyaring; dipakai juga untuk unduh rekap (FR-54).
      *
      * @param  array{cari: string, jk: string|null, umur: string|null}  $penyaring
      * @return Builder<Anak>
