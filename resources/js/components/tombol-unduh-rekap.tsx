@@ -6,11 +6,11 @@ import { useOnline } from '@/hooks/use-online';
 import { unduhBerkas } from '@/lib/unduh';
 
 /**
- * Tombol Unduh CSV (DESIGN 5.10 dan bab 8): "Menyiapkan berkas…" saat
+ * Tombol Unduh Rekap (DESIGN 5.10 dan bab 8): "Menyiapkan berkas…" saat
  * memuat; notifikasi nama berkas saat berhasil; notifikasi gagal dengan
  * Coba lagi; pesan bila penyaring tidak menghasilkan data.
  */
-export function TombolUnduhCsv({
+export function TombolUnduhRekap({
     url,
     kosong = false,
     tampilan = 'biasa',
@@ -57,7 +57,7 @@ export function TombolUnduhCsv({
                     className="h-10 min-h-10 border border-white/25 bg-white/15 px-3 text-kecil text-white backdrop-blur-sm active:bg-white/25 disabled:border-white/15 disabled:bg-white/10 disabled:text-white/60"
                 >
                     <Download aria-hidden="true" className="size-4" />
-                    Unduh CSV
+                    Unduh Rekap
                 </Tombol>
                 {keterangan && (
                     <p className="text-keterangan text-brand-100">
@@ -77,7 +77,7 @@ export function TombolUnduhCsv({
                 disabled={keterangan !== null}
                 onClick={() => void unduh()}
             >
-                Unduh CSV
+                Unduh Rekap
             </Tombol>
             {keterangan && (
                 <p className="text-keterangan text-ink-700">{keterangan}</p>

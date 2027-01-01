@@ -8,12 +8,12 @@ Stack: Laravel 13, Inertia 3 + React 19 + TypeScript, Tailwind 4, Vite+ (`vp`), 
 
 ## Prasyarat
 
-| Perangkat | Versi       | Catatan                                                                              |
-| --------- | ----------- | ------------------------------------------------------------------------------------ |
-| PHP       | 8.3 ke atas | Ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `xml`, `tokenizer`, `curl`. |
-| Composer  | 2.x         |                                                                                      |
-| Node.js   | 22 ke atas  | npm ikut terpasang.                                                                  |
-| MySQL     | 8.x         |                                                                                      |
+| Perangkat | Versi       | Catatan                                                                                                  |
+| --------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| PHP       | 8.4 ke atas | Ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `xml`, `xmlreader`, `zip`, `tokenizer`, `curl`. |
+| Composer  | 2.x         |                                                                                                          |
+| Node.js   | 22 ke atas  | npm ikut terpasang.                                                                                      |
+| MySQL     | 8.x         |                                                                                                          |
 
 Di Windows, jalankan perintah dari Terminal Laragon atau pastikan PHP Laragon, Composer, dan Node.js tersedia di `PATH`. PHP harus tetap tersedia saat `npm run build` atau `npm run dev`, karena plugin Wayfinder memanggil `php artisan`.
 
@@ -161,7 +161,7 @@ Tes PHP memakai basis data MySQL `posyandu_testing` dengan kredensial yang sama 
 | Lokasi                                                      | Isi                                                                           |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `app/Antrean`                                               | Logika antrean, kunci "sedang dilayani", tunda, siaran realtime               |
-| `app/Gizi`, `app/Rekap`, `app/Ekspor`                       | Status N/T dan KBM, Rekap Imunisasi dan SKDN, ekspor CSV                      |
+| `app/Gizi`, `app/Rekap`, `app/Ekspor`                       | Status N/T dan KBM, Rekap Imunisasi dan SKDN, ekspor Excel (.xlsx)            |
 | `app/Http/Controllers`                                      | Controller per layar (Meja, Kunjungan, Data Anak, Rekap, Data Posyandu, Akun) |
 | `config/imunisasi.php`, `config/kms.php`                    | Data acuan jadwal imunisasi (PRD Tabel 29–30) dan KBM (Tabel 26)              |
 | `resources/js/pages`                                        | Halaman Inertia (React)                                                       |

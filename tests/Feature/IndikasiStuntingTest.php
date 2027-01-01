@@ -235,7 +235,7 @@ test('bulan tidak sah atau mendatang memakai bulan berjalan', function (?string 
             ->where('indikasiStunting.totalBalita', 0));
 })->with([null, '2026-12', '2026-13', 'November', '1999-12']);
 
-test('unduh CSV ringkasan indikasi stunting per bulan', function () {
+test('unduh rekap indikasi stunting per bulan dengan persentase numerik', function () {
     $sangatPendek = balita_stunting(['jenis_kelamin' => 'L', 'tanggal_lahir' => '2025-01-01']);
     ukur_tb($sangatPendek, '2026-10-05', -3.5);
 
@@ -246,30 +246,15 @@ test('unduh CSV ringkasan indikasi stunting per bulan', function () {
     ukur_tb($normal, '2026-10-05', -1.0);
 
     $respons = $this->get(route('indikasi-stunting.unduh', ['tahun' => '2026']));
-    $respons->assertOk()
-        ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
-        ->assertDownload('indikasi-stunting_11-11-2026.csv');
+    $isi = bacaRekap($respons, 'indikasi-stunting_11-11-2026.xlsx');
+    expect($isi[0])->toBe(['Bulan', 'Balita sasaran', 'Diukur TB/U', 'Belum diukur', 'Pendek (anak)', 'Sangat pendek (anak)', 'Stunting (anak)', 'Stunting (%)', 'Sangat pendek (%)']);
+    foreach (['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September'] as $i => $bulan) {
+        expect($isi[$i + 1])->toBe([$bulan.' 2026', 3, 0, 3, 0, 0, 0, null, null]);
+    }
+    expect($isi[10])->toBe(['Oktober 2026', 3, 3, 0, 1, 1, 2, 0.667, 0.333])
+        ->and($isi[11])->toBe(['November 2026', 3, 3, 0, 1, 1, 2, 0.667, 0.333]);
 
-    $isi = $respons->streamedContent();
-
-    expect($isi)->toStartWith("\xEF\xBB\xBF")
-        ->and(explode("\r\n", substr($isi, 3)))->toBe([
-            'Bulan;"Balita sasaran";"Diukur TB/U";"Belum diukur";"Pendek (anak)";"Sangat pendek (anak)";"Stunting (anak)";"Stunting (%)";"Sangat pendek (%)"',
-            '"Januari 2026";3;0;3;0;0;0;;',
-            '"Februari 2026";3;0;3;0;0;0;;',
-            '"Maret 2026";3;0;3;0;0;0;;',
-            '"April 2026";3;0;3;0;0;0;;',
-            '"Mei 2026";3;0;3;0;0;0;;',
-            '"Juni 2026";3;0;3;0;0;0;;',
-            '"Juli 2026";3;0;3;0;0;0;;',
-            '"Agustus 2026";3;0;3;0;0;0;;',
-            '"September 2026";3;0;3;0;0;0;;',
-            '"Oktober 2026";3;3;0;1;1;2;66,7;33,3',
-            '"November 2026";3;3;0;1;1;2;66,7;33,3',
-            '',
-        ]);
-
-    $baris = fn (array $query) => count(explode("\r\n", trim($this->get(route('indikasi-stunting.unduh', $query))->streamedContent()))) - 1;
+    $baris = fn (array $query) => count(bacaRekap($this->get(route('indikasi-stunting.unduh', $query)))) - 1;
     expect($baris(['tahun' => '2025']))->toBe(12)
         ->and($baris(['tahun' => '2027']))->toBe(11)
         ->and($baris(['tahun' => 'abc']))->toBe(11);

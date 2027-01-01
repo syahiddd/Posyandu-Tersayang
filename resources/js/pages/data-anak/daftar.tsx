@@ -18,7 +18,7 @@ import { KartuHasilAnak } from '@/components/dasar/kartu-hasil-anak';
 import { PilihanTarik } from '@/components/dasar/pilihan-tarik';
 import { Tombol, TombolTautan } from '@/components/dasar/tombol';
 import { ImporAntropometri } from '@/components/impor-antropometri';
-import { TombolUnduhCsv } from '@/components/tombol-unduh-csv';
+import { TombolUnduhRekap } from '@/components/tombol-unduh-rekap';
 import { usePintasanCari } from '@/hooks/use-pintasan-cari';
 import { dataAnak, meja } from '@/routes';
 import { detail, terhapus, unduh } from '@/routes/data-anak';
@@ -143,7 +143,7 @@ export default function DaftarDataAnak({
                                 </TombolTautan>
                             )}
                             {adaAnak && (
-                                <TombolUnduhCsv
+                                <TombolUnduhRekap
                                     url={unduh.url({
                                         query: parameter(penyaring),
                                     })}

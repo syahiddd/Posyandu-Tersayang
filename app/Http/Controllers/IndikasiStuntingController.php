@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Ekspor\BerkasCsv;
+use App\Ekspor\BerkasRekap;
 use App\Rekap\IndikasiStunting;
 use App\Support\Tanggal;
 use Carbon\CarbonImmutable;
@@ -39,7 +39,7 @@ class IndikasiStuntingController extends Controller
     }
 
     /**
-     * Unduh CSV ringkasan indikasi stunting satu tahun (FR-63, PRD 7.3):
+     * Unduh ringkasan indikasi stunting satu tahun (FR-63, PRD 7.3):
      * satu baris per bulan, Januari sampai Desember atau sampai bulan
      * berjalan untuk tahun ini. Tahun yang tidak sah memakai tahun berjalan.
      */
@@ -64,12 +64,12 @@ class IndikasiStuntingController extends Controller
                 $stunting['pendek'],
                 $stunting['sangatPendek'],
                 $stunting['stunting'],
-                $stunting['persenStunting'],
-                $stunting['persenSangatPendek'],
+                BerkasRekap::persen($stunting['persenStunting']),
+                BerkasRekap::persen($stunting['persenSangatPendek']),
             ];
         }
 
-        return BerkasCsv::unduh('indikasi-stunting', [
+        return BerkasRekap::unduh('indikasi-stunting', [
             'Bulan', 'Balita sasaran', 'Diukur TB/U', 'Belum diukur',
             'Pendek (anak)', 'Sangat pendek (anak)', 'Stunting (anak)',
             'Stunting (%)', 'Sangat pendek (%)',

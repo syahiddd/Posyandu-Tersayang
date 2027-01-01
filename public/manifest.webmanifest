@@ -1,0 +1,19 @@
+{
+    "id": "/",
+    "name": "Posyandu Tersayang",
+    "short_name": "Posyandu",
+    "lang": "id",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#faf4f9",
+    "theme_color": "#4c2a3a",
+    "icons": [
+        {
+            "src": "/images/logo-posyandu-tersayang.svg",
+            "sizes": "192x192 512x512 any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ]
+}

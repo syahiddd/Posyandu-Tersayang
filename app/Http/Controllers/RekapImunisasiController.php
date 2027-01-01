@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Ekspor\BerkasCsv;
+use App\Ekspor\BerkasRekap;
 use App\Models\Anak;
 use App\Rekap\IndikatorSdg3b1;
 use App\Rekap\RekapImunisasi;
@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * S18 Rekapitulasi Imunisasi (PRD 4.10, DESIGN 6.5): penyaring periode
  * dan jenis vaksin; tile cakupan per vaksin; tabel anak × vaksin
- * (FR-55, FR-56) dan unduh CSV (FR-58). Penandaan imunisasi terlambat
+ * (FR-55, FR-56) dan unduh rekap (FR-58). Penandaan imunisasi terlambat
  * (FR-57) menunggu tabel Pelayanan Imunisasi Buku KIA.
  */
 class RekapImunisasiController extends Controller
@@ -159,7 +159,7 @@ class RekapImunisasiController extends Controller
     }
 
     /**
-     * Unduh CSV sesuai penyaring aktif (FR-58, PRD 7.3): satu kolom per
+     * Unduh rekap sesuai penyaring aktif (FR-58, PRD 7.3): satu kolom per
      * dosis berisi tanggal pemberian, lalu baris jumlah anak per dosis.
      */
     public function unduh(Request $request): StreamedResponse|JsonResponse
@@ -175,17 +175,16 @@ class RekapImunisasiController extends Controller
         $kolom = $rekap->kolom();
         $isi = array_map(fn (array $satu) => [
             $satu['anak']->nama,
-            BerkasCsv::teks($satu['anak']->nik),
+            $satu['anak']->nik,
             $satu['anak']->jenis_kelamin->label(),
-            BerkasCsv::tanggal($satu['anak']->tanggal_lahir),
-            ...array_values(array_map(fn (?array $sel) => BerkasCsv::tanggal($sel['tanggal'] ?? null), $satu['sel'])),
+            $satu['anak']->tanggal_lahir,
+            ...array_values(array_map(fn (?array $sel) => $sel['tanggal'] ?? null, $satu['sel'])),
         ], $baris);
-        $isi[] = ['Jumlah anak', '', '', '', ...array_values($rekap->jumlahPerDosis($baris))];
 
-        return BerkasCsv::unduh('rekap-imunisasi', [
+        return BerkasRekap::unduh('rekap-imunisasi', [
             'Nama', 'NIK', 'Jenis Kelamin', 'Tanggal Lahir',
             ...array_keys($kolom),
-        ], $isi);
+        ], $isi, ['Jumlah anak', null, null, null, ...array_values($rekap->jumlahPerDosis($baris))]);
     }
 
     /**

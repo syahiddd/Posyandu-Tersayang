@@ -271,12 +271,60 @@
 }
 
 @layer utilities {
-    /* Nama Posyandu di hero memakai aksen tulisan tangan seperti acuan. */
-    .font-brand-script {
-        font-family:
-            'Brush Script MT', 'Segoe Script', 'Apple Chancery', cursive;
+    .toast-di-atas-navigasi,
+    .latar-pilih-meja {
+        --warna-judul: #462545;
+        background-color: #faf4f9;
+        background-image:
+            radial-gradient(ellipse at 10% 0%, #f9d8e8, transparent 56%),
+            radial-gradient(ellipse at 100% 10%, #e8dcfa, transparent 60%),
+            linear-gradient(155deg, #fff1ed, #faf4f9 68%);
+        background-repeat: no-repeat;
+        background-size: 100% min(56rem, 100%);
+    }
+
+    .toast-di-atas-navigasi > div > header,
+    .latar-pilih-meja > header {
+        background-image:
+            radial-gradient(ellipse at 94% 0%, #bb72aa70, transparent 65%),
+            linear-gradient(110deg, #472540, #633551 52%, #693d80);
+        box-shadow: 0 6px 22px #59244e35;
+    }
+
+    .toast-di-atas-navigasi > nav[aria-label='Menu utama'] {
+        background-image: linear-gradient(155deg, #fffafb, #f7ebf6);
+        border-color: #e8d4e6;
+    }
+
+    .toast-di-atas-navigasi > nav[aria-label='Menu utama'] > p {
+        color: var(--warna-judul);
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 1.5rem;
+        letter-spacing: -0.035em;
+    }
+
+    .toast-di-atas-navigasi
+        > nav[aria-label='Menu utama']
+        a[aria-current='page'] {
+        @variant desktop {
+            background-image: linear-gradient(112deg, #65364f, #704582);
+            box-shadow: 0 4px 12px #632a5933;
+        }
+    }
+
+    .toast-di-atas-navigasi :is(h1, h2),
+    .latar-pilih-meja :is(h1, h2) {
+        text-wrap: balance;
+    }
+
+    .toast-di-atas-navigasi h1:not(.font-judul-beranda) {
+        letter-spacing: -0.025em;
+    }
+
+    .font-judul-beranda {
+        font-family: Georgia, 'Times New Roman', serif;
         font-size: clamp(2.15rem, 6vw, 3.15rem);
-        font-weight: 400;
+        font-weight: 700;
         letter-spacing: -0.035em;
         line-height: 1.12;
         text-shadow: 0 2px 12px rgba(27, 35, 51, 0.24);

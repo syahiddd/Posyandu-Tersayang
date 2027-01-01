@@ -143,7 +143,7 @@ export type AkunKader = {
     mejaBiasa: number | null;
 };
 
-/** Penyaring aktif di Data Anak (FR-50); dipakai juga untuk CSV (FR-54). */
+/** Penyaring aktif di Data Anak (FR-50); dipakai juga untuk rekap (FR-54). */
 export type PenyaringDataAnak = {
     cari: string;
     jk: JenisKelamin | null;

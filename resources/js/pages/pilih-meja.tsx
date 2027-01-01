@@ -48,7 +48,7 @@ export default function PilihMeja({ tanggal, meja, terpilih }: Props) {
             <Head title="Pilih meja" />
             <form
                 onSubmit={kirim}
-                className="flex min-h-dvh flex-col bg-gradient-to-b from-brand-50 via-paper to-paper"
+                className="latar-pilih-meja flex min-h-dvh flex-col"
             >
                 <header className="relative isolate overflow-hidden rounded-b-[28px] bg-gradient-to-br from-brand-900 via-brand-800 to-brand-600 px-4 pt-5 pb-6 text-white shadow-2 tablet:px-5 tablet:pt-6 tablet:pb-7">
                     <span

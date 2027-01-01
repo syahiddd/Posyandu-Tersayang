@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { IsianTeks } from '@/components/dasar/isian-teks';
 import { Tombol } from '@/components/dasar/tombol';
+import { TombolPasangAplikasi } from '@/components/dasar/tombol-pasang-aplikasi';
 import { store } from '@/routes/login';
 
 type GalatIsian = { username?: string; password?: string };
@@ -152,6 +153,9 @@ export default function Masuk() {
                         Akun dibuat oleh Ketua Kader. Lupa kata sandi? Minta
                         Ketua Kader mengatur ulang.
                     </p>
+                    <div className="mt-4">
+                        <TombolPasangAplikasi />
+                    </div>
                 </div>
             </main>
         </>

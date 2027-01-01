@@ -21,7 +21,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { Seksi } from '@/components/dasar/seksi';
 import { TombolTautan } from '@/components/dasar/tombol';
-import { TombolUnduhCsv } from '@/components/tombol-unduh-csv';
+import { TombolUnduhRekap } from '@/components/tombol-unduh-rekap';
 import { dataPosyandu } from '@/routes';
 import { ubah, unduh } from '@/routes/data-posyandu';
 
@@ -167,7 +167,7 @@ function persen(nilai: string | null): string {
  * S19 Data Posyandu (DESIGN 6.5): kartu profil (FR-59); rekap SKDN bulan
  * berjalan dengan persentase D/S dan N/D (FR-61); jumlah layanan per bulan
  * (FR-62); daftar kader dengan nomor HP dan meja yang biasa dipegang
- * (FR-60). Profil diubah oleh Ketua Kader. Unduh CSV berisi rekap setiap
+ * (FR-60). Profil diubah oleh Ketua Kader. Berkas berisi rekap setiap
  * bulan pada tahun yang ditampilkan (FR-63).
  */
 export default function DataPosyandu({
@@ -207,7 +207,7 @@ export default function DataPosyandu({
                             </p>
                         </div>
                         <div className="flex flex-col items-start gap-1">
-                            <TombolUnduhCsv
+                            <TombolUnduhRekap
                                 url={unduh.url({
                                     query: { tahun: rekap.bulan.slice(0, 4) },
                                 })}
